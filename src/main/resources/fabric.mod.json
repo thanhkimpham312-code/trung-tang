@@ -9,6 +9,7 @@
   ],
   "license": "MIT",
   "environment": "*",
+  "mixins": ["trungtang.mixins.json"],
   "entrypoints": {
     "main": [
       "vn.trungtang.TrungTangMod"
