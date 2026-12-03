@@ -13,6 +13,7 @@ import net.minecraft.world.item.SpawnEggItem;
 
 public class ModItems {
     public static final Item BUA_TRAN_TRUNG = item("bua_tran_trung", BuaTranTrungItem::new);
+    public static final Item HUYET_CAU = item("huyet_cau", Item::new);
     public static final Item THAN_TRUNG_EGG = item("than_trung_spawn_egg", SpawnEggItem::new,
             new Item.Properties().spawnEgg(ModEntities.THAN_TRUNG));
     public static final Item TRUNG_TANG_EGG = item("trung_tang_spawn_egg", SpawnEggItem::new,
@@ -30,7 +31,7 @@ public class ModItems {
 
     public static void register() {
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
-                .register(entries -> entries.accept(BUA_TRAN_TRUNG));
+                .register(entries -> { entries.accept(BUA_TRAN_TRUNG); entries.accept(HUYET_CAU); });
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> {
             entries.accept(THAN_TRUNG_EGG);
             entries.accept(TRUNG_TANG_EGG);
