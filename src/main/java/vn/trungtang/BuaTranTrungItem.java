@@ -17,11 +17,15 @@ public class BuaTranTrungItem extends Item {
         if (!level.isClientSide() && player instanceof ServerPlayer sp) {
             TrungTangMod.liftCurse(sp);
             for (HorrorMob mob : level.getEntitiesOfClass(HorrorMob.class, player.getBoundingBox().inflate(24))) {
-                mob.discard();
+                if (mob.isTrungTang() || mob.isManifestation()) mob.discard();
             }
             sp.sendSystemMessage(Component.literal("§6Lá bùa bốc sáng. Oan khí quanh bạn đã tan!"));
             ItemStack stack = player.getItemInHand(hand);
-            if (!player.getAbilities().instabuild) stack.shrink(1);
+            // Bua khi cam o tay la la chan cho phep player dau voi Than Trung.
+            // Neu boss o gan, giu lai bua de co the chien dau; chuot phai khong giup giet boss.
+            boolean bossNearby = !level.getEntitiesOfClass(HorrorMob.class,
+                    player.getBoundingBox().inflate(24), mob -> mob.isThanTrung() && !mob.isManifestation()).isEmpty();
+            if (!bossNearby && !player.getAbilities().instabuild) stack.shrink(1);
         }
         return InteractionResult.SUCCESS;
     }
