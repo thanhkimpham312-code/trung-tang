@@ -3,9 +3,10 @@ package vn.trungtang;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.AxeItem;
+
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 
@@ -16,7 +17,8 @@ public final class BloodWeapon {
 
     public static boolean isWeapon(ItemStack stack) {
         return !stack.isEmpty()
-                && (stack.getItem() instanceof SwordItem || stack.getItem() instanceof AxeItem);
+                && (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)
+                    || stack.is(Items.TRIDENT) || stack.is(Items.MACE));
     }
 
     public static boolean isCoated(ItemStack stack) {
