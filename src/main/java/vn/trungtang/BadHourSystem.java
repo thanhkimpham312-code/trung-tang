@@ -18,6 +18,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -33,9 +37,9 @@ public final class BadHourSystem {
     // Chinh cac gio xau tai day: 23:00-01:59 va 03:00-04:59.
     private static final int[] BAD_HOURS = {23, 0, 1, 3, 4};
 
-    // Khoang cach giua hai cai chet: 40-100 tick (khoang 2-5 giay tai 20 TPS).
-    private static final int MIN_DELAY_TICKS = 40;
-    private static final int MAX_DELAY_TICKS = 100;
+    // Moi cai chet cach nhau 10-40 ticks (0.5-2 giay tai 20 TPS).
+    private static final int MIN_DELAY_TICKS = 10;
+    private static final int MAX_DELAY_TICKS = 40;
     private static final List<DeathSequence> ACTIVE_SEQUENCES = new ArrayList<>();
     private static final Set<UUID> MARKED_ENTITIES = new HashSet<>();
     private static boolean killingFromSequence = false;
@@ -73,6 +77,14 @@ public final class BadHourSystem {
 
     public static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register((deadEntity, source) -> {
+            // Huyet Cau: cho/soi (Wolf) bi nguoi choi ha se roi 1 vat pham.
+            if (deadEntity.getType() == EntityType.WOLF
+                    && source.getEntity() instanceof ServerPlayer
+                    && deadEntity.level() instanceof ServerLevel bloodLevel) {
+                bloodLevel.addFreshEntity(new ItemEntity(bloodLevel,
+                        deadEntity.getX(), deadEntity.getY() + 0.2, deadEntity.getZ(),
+                        new ItemStack(ModItems.HUYET_CAU)));
+            }
             if (!(deadEntity instanceof Mob victim)) return;
 
             // Neu mob da bi danh dau chet som, xoa danh dau va khong tao chuoi moi.
@@ -92,6 +104,7 @@ public final class BadHourSystem {
                             && other.isAlive()
                             && other.getType() == victim.getType()
                             && !MARKED_ENTITIES.contains(other.getUUID())
+                            && (!(other instanceof HorrorMob horror) || !horror.isManifestation())
                             && other.distanceToSqr(victim) <= radiusSquared);
 
             if (sameSpecies.isEmpty()) return;
@@ -110,10 +123,11 @@ public final class BadHourSystem {
             if (pending.isEmpty()) return;
             Collections.shuffle(pending);
             ACTIVE_SEQUENCES.add(new DeathSequence(level, pending, nextDelay()));
+            showOmenBehindNext(level, pending.get(0));
 
             // Hien dung noi dung thong bao duoc yeu cau (khong them ten mod).
             killer.sendSystemMessage(Component.literal(
-                    "trùng tang, tất cả những người trong gia đình chết từng người một"));
+                    "TRÙNG TANG, cả gia đình chết từng người một").withStyle(ChatFormatting.RED));
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> tickSequences());
@@ -139,6 +153,9 @@ public final class BadHourSystem {
                     killingFromSequence = false;
                 }
                 sequence.ticksUntilNextDeath = nextDelay();
+                if (sequence.nextIndex < sequence.victims.size()) {
+                    showOmenBehindNext(sequence.level, sequence.victims.get(sequence.nextIndex));
+                }
                 break; // Moi khoang thoi gian chi co mot con chet.
             }
 
@@ -146,6 +163,19 @@ public final class BadHourSystem {
                 iterator.remove();
             }
         }
+    }
+
+    private static void showOmenBehindNext(ServerLevel level, UUID nextId) {
+        Entity found = level.getEntity(nextId);
+        if (!(found instanceof Mob next) || !next.isAlive()) return;
+        // Dung huong nhin cua con sap chet de xuat hien o phia sau no.
+        double rad = Math.toRadians(next.getYRot());
+        HorrorMob omen = new HorrorMob(ModEntities.THAN_TRUNG, level);
+        omen.setPos(next.getX() + Math.sin(rad) * 1.4,
+                next.getY(), next.getZ() - Math.cos(rad) * 1.4);
+        omen.setYRot(next.getYRot());
+        omen.setManifestation(34); // 1.7 giay: bong mo khong tan cong
+        level.addFreshEntity(omen);
     }
 
     private static final class DeathSequence {
