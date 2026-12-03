@@ -1,6 +1,6 @@
 # Trùng Tang — Fabric 1.21.11
 
-Bản mod Minecraft Java lấy cảm hứng từ truyền thuyết dân gian Việt Nam. **Phiên bản 0.1.0 (thử nghiệm; chưa xác nhận build thành công).**
+Bản mod Minecraft Java lấy cảm hứng từ truyền thuyết dân gian Việt Nam. **Phiên bản 0.2.0 (thử nghiệm; chưa xác nhận build thành công).**
 
 ## Tính năng
 
@@ -31,3 +31,25 @@ Cần Minecraft Java **1.21.11**, **Fabric Loader**, **Fabric API** tương ứn
 **Chưa kiểm chứng:** Gradle build, hoạt động mob trong Minecraft và độ tương thích thư viện. Bộ đếm ám lưu tạm trong RAM server (khởi động lại sẽ mất).
 
 Tài liệu tham khảo: https://docs.fabricmc.net/develop/entities/first-entity
+
+## Đồng hồ ngày/đêm và giờ xấu (v0.2.0)
+
+- Đồng hồ 24 giờ hiển thị ở góc phải trên màn hình theo phong cách **điện thoại**, kèm số ngày trong thế giới, trạng thái ngày/đêm và vạch pin.
+- Đồng hồ sử dụng thời gian Minecraft (không phải thời gian thật). Chu kỳ ngày/đêm vẫn là chu kỳ mặc định Minecraft: 24.000 tick/ngày (20 phút thời gian thực nếu chạy đủ 20 TPS).
+- Giờ xấu mặc định: **23:00–01:59** và **03:00–04:59** theo thời gian Minecraft. Màu đồng hồ đổi sang đỏ và hiện chữ "GIO XAU - TRUNG TANG".
+- Trong giờ xấu, khi **người chơi** trực tiếp hoặc bằng vũ khí bắn hạ một mob, **toàn bộ mob cùng loại** đang sống trong phạm vi **32 block** tính từ mob bị giết sẽ chết theo.
+- Không tác động lên người chơi. Các sinh vật cùng loài bị chết theo không kích hoạt thêm một lượt dây chuyền. Nếu tự chết do ngã, lửa, quái vật khác v.v. thì không kích hoạt.
+- Thay giờ xấu trong `src/main/java/vn/trungtang/BadHourSystem.java`, mảng `BAD_HOURS`. Thay bán kính tại hằng số `RADIUS_BLOCKS`.
+- **Chú ý:** Sinh vật nuôi, dân làng và quái vật cũng có thể bị ảnh hưởng khi cùng loại trong khu vực; hãy cẩn thận.
+
+### Thử giờ xấu
+
+```mcfunction
+/time set 17000
+/summon zombie ~ ~ ~
+/summon zombie ~3 ~ ~
+/summon zombie ~6 ~ ~
+```
+
+Giết một zombie bằng kiếm: hai zombie còn lại sẽ chết theo. Thử lại vào **12:00** bằng `/time set 6000` thì sẽ **không** có hiệu ứng. Không dùng `/kill` để kiểm tra vì lệnh này không tính là người chơi đánh chết mob.
+
