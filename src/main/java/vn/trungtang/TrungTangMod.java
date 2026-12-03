@@ -19,6 +19,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class TrungTangMod implements ModInitializer {
     public static final String MOD_ID = "trungtang";
     private static final Map<UUID, Integer> CURSES = new HashMap<>();
+    private static final Map<UUID, Long> BOSS_NEXT_ALLOWED = new HashMap<>();
 
     @Override
     public void onInitialize() {
@@ -38,16 +39,28 @@ public class TrungTangMod implements ModInitializer {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 ServerLevel level = player.level();
                 if (!level.dimension().equals(Level.OVERWORLD) || !BadHourSystem.isNight(level.getDayTime()) || player.isSpectator() || player.isCreative()) continue;
-                if (!level.getEntitiesOfClass(HorrorMob.class, player.getBoundingBox().inflate(40)).isEmpty()) continue;
+                if (!level.getEntitiesOfClass(HorrorMob.class, player.getBoundingBox().inflate(40),
+                        mob -> !mob.isManifestation()).isEmpty()) continue;
 
                 int curse = CURSES.getOrDefault(player.getUUID(), 0);
-                if (curse > 0) {
+                // Thinh thoang nguoi choi bi trung tang vao gio xau;
+                // mot Than Trung THAT su xuat hien de san duoi. Cooldown chong spam.
+                long now = server.getTickCount();
+                long nextAllowed = BOSS_NEXT_ALLOWED.getOrDefault(player.getUUID(), 0L);
+                if (BadHourSystem.isBadHour(level.getDayTime())
+                        && now >= nextAllowed
+                        && ThreadLocalRandom.current().nextInt(70) == 0
+                        && spawnNear(level, player, ModEntities.THAN_TRUNG)) {
+                    BOSS_NEXT_ALLOWED.put(player.getUUID(), now + 24000L);
+                    player.sendSystemMessage(Component.literal(
+                            "§4THẦN TRÙNG ĐÃ TÌM THẤY BẠN! Cầm Bùa Trấn Trùng để sống sót."));
+                } else if (curse > 0) {
                     if (ThreadLocalRandom.current().nextInt(8) == 0 && spawnNear(level, player, ModEntities.TRUNG_TANG)) {
                         CURSES.put(player.getUUID(), curse - 1);
                         player.sendSystemMessage(Component.literal("§cMột tiếng gọi tên vang lên trong màn đêm..."));
                     }
                 } else if (ThreadLocalRandom.current().nextInt(70) == 0) {
-                    spawnNear(level, player, ModEntities.THAN_TRUNG);
+                    spawnNear(level, player, ModEntities.TRUNG_TANG);
                 }
             }
         });
@@ -55,6 +68,11 @@ public class TrungTangMod implements ModInitializer {
 
     public static void liftCurse(ServerPlayer player) {
         CURSES.remove(player.getUUID());
+    }
+
+    public static boolean hasProtectiveTalisman(net.minecraft.world.entity.player.Player player) {
+        return player.getMainHandItem().is(ModItems.BUA_TRAN_TRUNG)
+                || player.getOffhandItem().is(ModItems.BUA_TRAN_TRUNG);
     }
 
     private static boolean spawnNear(ServerLevel level, ServerPlayer player, EntityType<HorrorMob> type) {
