@@ -41,7 +41,7 @@ public final class PhoneClockHud {
         graphics.fill(x, y, x + width, y + height, 0xE90B1018);
         graphics.fill(x + 2, y + 2, x + width - 2, y + 17,
                 bad ? 0xFF702326 : 0xFF24303B);
-        graphics.drawString(mc.font, "TRUNG TANG", x + 8, y + 5, 0xFFFFF6E5, false);
+        graphics.drawString(mc.font, "TRÙNG TANG", x + 8, y + 5, 0xFFFFF6E5, false);
         // Biểu tượng pin giả lập.
         graphics.fill(x + width - 21, y + 7, x + width - 9, y + 13, 0xFFDDE2E6);
         graphics.fill(x + width - 19, y + 9, x + width - 11, y + 11,
@@ -51,13 +51,13 @@ public final class PhoneClockHud {
         graphics.drawString(mc.font, hhmm, x + 9, y + 22,
                 bad ? 0xFFFF6A6A : 0xFFF1F7FF, true);
 
-        String dayLabel = "Ngay " + day + " | " + (night ? "Ban dem" : "Ban ngay");
+        String dayLabel = "Ngày " + day + " | " + (night ? "Ban đêm" : "Ban ngày");
         graphics.drawString(mc.font, dayLabel, x + 9, y + 37, 0xFFCED4DB, false);
 
         graphics.fill(x + 7, y + 51, x + width - 7, y + 52,
                 bad ? 0xFFB83737 : 0xFF42505A);
         graphics.drawString(mc.font,
-                bad ? "GIO XAU - TRUNG TANG" : "Gio binh an",
+                bad ? "GIỜ XẤU - TRÙNG TANG" : "Giờ bình an",
                 x + 9, y + 55,
                 bad ? 0xFFFF6767 : 0xFF95DEB2, false);
     }
