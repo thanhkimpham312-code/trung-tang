@@ -34,9 +34,9 @@ Tài liệu tham khảo: https://docs.fabricmc.net/develop/entities/first-entity
 
 ## Đồng hồ ngày/đêm và giờ xấu (v0.2.0)
 
-- Đồng hồ 24 giờ hiển thị ở góc phải trên màn hình theo phong cách **điện thoại**, kèm số ngày trong thế giới, trạng thái ngày/đêm và vạch pin.
+- Đồng hồ 24 giờ **chỉ hiện giờ và phút (HH:mm) tại góc trên bên phải**, chữ trắng ở giờ thường, không có nền, số ngày, buổi hay tên mod.
 - Đồng hồ sử dụng thời gian Minecraft (không phải thời gian thật). Chu kỳ ngày/đêm vẫn là chu kỳ mặc định Minecraft: 24.000 tick/ngày (20 phút thời gian thực nếu chạy đủ 20 TPS).
-- Giờ xấu mặc định: **23:00–01:59** và **03:00–04:59** theo thời gian Minecraft. Màu đồng hồ đổi sang đỏ và hiện chữ "GIỜ XẤU - TRÙNG TANG".
+- Giờ xấu mặc định: **23:00–01:59** và **03:00–04:59** theo thời gian Minecraft. **Chỉ đổi chữ số giờ sang màu đỏ**, không hiện thông báo khác trên đồng hồ.
 - Trong giờ xấu, khi **người chơi** trực tiếp hoặc bằng vũ khí bắn hạ một mob, **toàn bộ mob cùng loại** đang sống trong phạm vi **32 block** tính từ mob bị giết sẽ chết theo.
 - Không tác động lên người chơi. Các sinh vật cùng loài bị chết theo không kích hoạt thêm một lượt dây chuyền. Nếu tự chết do ngã, lửa, quái vật khác v.v. thì không kích hoạt.
 - Thay giờ xấu trong `src/main/java/vn/trungtang/BadHourSystem.java`, mảng `BAD_HOURS`. Thay bán kính tại hằng số `RADIUS_BLOCKS`.
