@@ -37,7 +37,7 @@ public class TrungTangMod implements ModInitializer {
             if (server.getTickCount() % 100 != 0) return;
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 ServerLevel level = player.level();
-                if (!level.dimension().equals(Level.OVERWORLD) || level.isDay() || player.isSpectator() || player.isCreative()) continue;
+                if (!level.dimension().equals(Level.OVERWORLD) || !BadHourSystem.isNight(level.getDayTime()) || player.isSpectator() || player.isCreative()) continue;
                 if (!level.getEntitiesOfClass(HorrorMob.class, player.getBoundingBox().inflate(40)).isEmpty()) continue;
 
                 int curse = CURSES.getOrDefault(player.getUUID(), 0);
@@ -69,7 +69,8 @@ public class TrungTangMod implements ModInitializer {
             BlockPos pos = new BlockPos(x, y, z);
             if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir()) continue;
             HorrorMob mob = new HorrorMob(type, level);
-            mob.moveTo(x + 0.5, y, z + 0.5, ThreadLocalRandom.current().nextFloat() * 360f, 0);
+            mob.setPos(x + 0.5, y, z + 0.5);
+            mob.setYRot(ThreadLocalRandom.current().nextFloat() * 360f);
             mob.setTarget(player);
             return level.addFreshEntity(mob);
         }
