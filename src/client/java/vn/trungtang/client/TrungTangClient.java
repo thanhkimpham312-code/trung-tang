@@ -17,5 +17,6 @@ public class TrungTangClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(HORROR_LAYER, HorrorModel::createBodyLayer);
         EntityRendererRegistry.register(ModEntities.THAN_TRUNG, HorrorRenderer::new);
         EntityRendererRegistry.register(ModEntities.TRUNG_TANG, HorrorRenderer::new);
+        PhoneClockHud.register();
     }
 }
