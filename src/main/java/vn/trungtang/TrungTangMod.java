@@ -24,6 +24,7 @@ public class TrungTangMod implements ModInitializer {
     public void onInitialize() {
         ModEntities.register();
         ModItems.register();
+        BadHourSystem.register();
 
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
             if (!alive) {
