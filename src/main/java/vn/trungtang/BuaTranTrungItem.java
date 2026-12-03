@@ -19,7 +19,7 @@ public class BuaTranTrungItem extends Item {
             for (HorrorMob mob : level.getEntitiesOfClass(HorrorMob.class, player.getBoundingBox().inflate(24))) {
                 mob.discard();
             }
-            player.sendSystemMessage(Component.literal("§6Lá bùa bốc sáng. Oan khí quanh bạn đã tan!"));
+            sp.sendSystemMessage(Component.literal("§6Lá bùa bốc sáng. Oan khí quanh bạn đã tan!"));
             ItemStack stack = player.getItemInHand(hand);
             if (!player.getAbilities().instabuild) stack.shrink(1);
         }
