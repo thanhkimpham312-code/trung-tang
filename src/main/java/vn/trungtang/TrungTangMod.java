@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -52,6 +54,9 @@ public class TrungTangMod implements ModInitializer {
                         && ThreadLocalRandom.current().nextInt(70) == 0
                         && spawnNear(level, player, ModEntities.THAN_TRUNG)) {
                     BOSS_NEXT_ALLOWED.put(player.getUUID(), now + 24000L);
+                    CURSES.merge(player.getUUID(), 1, Math::max);
+                    player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 180, 0));
+                    player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 180, 0));
                     player.sendSystemMessage(Component.literal(
                             "§4THẦN TRÙNG ĐÃ TÌM THẤY BẠN! Cầm Bùa Trấn Trùng để sống sót."));
                 } else if (curse > 0) {
