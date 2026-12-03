@@ -1,69 +1,68 @@
-# Trùng Tang — Fabric 1.21.11
+# Trùng Tang — Minecraft Java Fabric 1.21.11
 
-Bản mod Minecraft Java lấy cảm hứng từ truyền thuyết dân gian Việt Nam. **Phiên bản 0.3.0 (thử nghiệm; chưa xác nhận build thành công).**
+**Bản thử nghiệm v0.4.0.** Mod kinh dị lấy cảm hứng từ chuyện kể dân gian Việt Nam. Không khẳng định có hiện tượng siêu nhiên thật.
 
-## Tính năng
+## Đồng hồ ngày đêm và giờ xấu
 
-- **Thần Trùng:** quái vật mắt đỏ, xuất hiện hiếm ở Overworld ban đêm và gây Bóng Tối.
-- **Trùng Tang:** quái vật mắt vàng săn người chơi sau khi chết rồi hồi sinh; 3 lần ám, gây Bóng Tối và Yếu Đuối.
-- **Bùa Trấn Trùng:** chuột phải để xóa dấu ám và xua hai quái trong bán kính 24 block.
-- Texture riêng cho hai quái, hai trứng triệu hồi, bùa và công thức chế tạo.
+- Góc phải trên chỉ hiển thị giờ Minecraft dạng `HH:mm`, màu trắng bình thường và **đỏ** trong giờ xấu.
+- Giờ xấu mặc định: **23:00–01:59** và **03:00–04:59**.
+- Ngày Minecraft dài 24.000 tick (20 phút thực tế khi server chạy đủ 20 TPS).
 
-## Lệnh thử
+## Trùng tang lan theo loài
 
-```mcfunction
-/give @s trungtang:bua_tran_trung 8
-/give @s trungtang:than_trung_spawn_egg 1
-/give @s trungtang:trung_tang_spawn_egg 1
-/summon trungtang:than_trung ~ ~ ~
-/summon trungtang:trung_tang ~ ~ ~
-/time set night
-```
+Khi **người chơi** giết một mob vào giờ xấu, các mob **cùng EntityType trong bán kính hình cầu 50 block** được đánh dấu bằng hiệu ứng phát sáng. Thứ tự chết của chúng được xáo trộn **ngẫu nhiên**. Trước mỗi cái chết, **bóng Thần Trùng mờ** sẽ xuất hiện sau lưng nạn nhân kế tiếp trong khoảng 1,7 giây.
 
-Chế bùa: Redstone ở ô trên giữa và dưới giữa; Paper – Gold Nugget – Paper ở hàng giữa; tạo 2 lá bùa.
+Khoảng cách giữa các cái chết: **10–40 tick**, tương đương **0,5–2 giây ở 20 TPS** (TPS thấp sẽ khiến thời gian thực lâu hơn). Không giết người chơi theo chuỗi này, không kích hoạt chuỗi mới từ các cái chết do hiệu ứng.
 
-## Build file .jar trên GitHub
+Thông báo **màu đỏ** trong chat, đúng nội dung:
 
-Vào [Actions](https://github.com/thanhkimpham312-code/trung-tang/actions) → **Build Minecraft Fabric Mod** → chọn một workflow thành công → tải artifact `trung-tang-1.21.11`. Giải nén artifact để lấy `.jar`.
+> TRÙNG TANG, cả gia đình chết từng người một
 
-Cần Minecraft Java **1.21.11**, **Fabric Loader**, **Fabric API** tương ứng và **Java 21**. Chép file JAR vào `.minecraft/mods/`.
+## Thần Trùng — boss Thần Nanh Mỏ Đỏ
 
-**Chưa kiểm chứng:** Gradle build, hoạt động mob trong Minecraft và độ tương thích thư viện. Bộ đếm ám lưu tạm trong RAM server (khởi động lại sẽ mất).
+Ngoại hình **đầu chim, mỏ dài đỏ, có mào và đôi cánh** — tạo hình mới của mod lấy cảm hứng từ một số dị bản về chim thần nanh mỏ đỏ, **không sử dụng tranh/texture của tác giả khác**.
 
-Tài liệu tham khảo: https://docs.fabricmc.net/develop/entities/first-entity
+- **250 HP** (125 tim), **10 sát thương** / đòn đánh lên mục tiêu có bùa, tốc độ di chuyển `0.30` (xấp xỉ nhịp chạy nhân vật).
+- **Người chơi không có Bùa Trấn Trùng trên tay chính hoặc tay phụ sẽ chết ngay khi bị Thần Trùng đánh trúng.** Áp dụng cho người chơi Survival; không áp dụng Creative/Spectator.
+- **Có bùa trên tay**: bỏ hiệu ứng one-shot, boss đánh theo sát thương thường (10). **Không tiêu hao bùa khi boss ở gần** nếu chuột phải.
+- Boss **kháng toàn bộ đòn đánh thường**, chỉ nhận sát thương từ vũ khí có phù phép hoặc đã ép **Huyết Cẩu** bằng đe. Vũ khí phủ Huyết Cẩu gây **+50% sát thương lên Thần Trùng và Trùng Tang**.
+- Nếu mục tiêu đứng xa hơn **20 block** nhưng gần hơn 70 block, boss có thể **teleport** tới gần người đó sau khoảng thời gian kiểm tra 45 tick. Động tác dịch chuyển tìm khoảng trống bằng logic `randomTeleport`.
+- Trong các giờ xấu, mỗi người chơi Survival ở Overworld có một xác suất **1/70 mỗi lần kiểm tra 100 tick** để Thần Trùng xuất hiện truy sát, **tối đa một lần mỗi 24.000 tick**, nếu không có quái vật tương ứng gần đó. Không có boss spawn ngẫu nhiên vào mọi ban đêm như bản cũ.
+- Thần Trùng trong chuỗi **bóng mờ** không gây sát thương, không nhận sát thương, tự tan biến sau 34 tick; chỉ cảnh báo ai sắp chết.
 
-## Đồng hồ ngày/đêm và giờ xấu (v0.2.0)
+## Huyết Cẩu và đe
 
-- Đồng hồ 24 giờ **chỉ hiện giờ và phút (HH:mm) tại góc trên bên phải**, chữ trắng ở giờ thường, không có nền, số ngày, buổi hay tên mod.
-- Đồng hồ sử dụng thời gian Minecraft (không phải thời gian thật). Chu kỳ ngày/đêm vẫn là chu kỳ mặc định Minecraft: 24.000 tick/ngày (20 phút thời gian thực nếu chạy đủ 20 TPS).
-- Giờ xấu mặc định: **23:00–01:59** và **03:00–04:59** theo thời gian Minecraft. **Chỉ đổi chữ số giờ sang màu đỏ**, không hiện thông báo khác trên đồng hồ.
-- Trong giờ xấu, khi **người chơi** giết một mob, mọi mob **cùng loại trong bán kính hình cầu 50 block** được đánh dấu **phát sáng**, sau đó chết **từng con theo thứ tự ngẫu nhiên**, mỗi cái chết cách nhau khoảng **2–5 giây**.
-- Không tác động lên người chơi. Sinh vật đã đánh dấu sẽ không kích hoạt thêm chuỗi trùng tang. Nếu mob tự chết vì ngã, lửa hay bị quái vật khác giết thì không bắt đầu chuỗi.
-- Thay giờ xấu trong `src/main/java/vn/trungtang/BadHourSystem.java`, mảng `BAD_HOURS`. Thay bán kính tại hằng số `RADIUS_BLOCKS`.
-- **Chú ý:** Sinh vật nuôi, dân làng và quái vật cũng có thể bị ảnh hưởng khi cùng loại trong khu vực; hãy cẩn thận.
+- Khi **người chơi giết sói/chó Minecraft** (mob `minecraft:wolf`), nó rơi **1 Huyết Cẩu**.
+- Mở **đe** → ô trái: **kiếm hoặc rìu**, ô phải: **Huyết Cẩu** → lấy vũ khí đã phủ huyết cẩu ở ô kết quả. Chi phí **3 cấp kinh nghiệm**.
+- Một vũ khí chỉ cần phủ một lần, trạng thái lưu bằng `CUSTOM_DATA`, kèm ánh lấp lánh và dòng chú thích.
+- Vũ khí phủ Huyết Cẩu gây **gấp 1,5 lần sát thương cơ bản nhận vào** cho hai loại tà ma hiện có. Không tăng sát thương lên mob thường hay người chơi.
 
-### Thử giờ xấu
+## Bùa Trấn Trùng
+
+Chế 2 lá bùa bằng bàn chế tạo: hàng trên có redstone ở giữa; hàng giữa `giấy – hạt vàng – giấy`; hàng dưới redstone ở giữa.
+
+Khi **giữ bùa ở tay chính/tay phụ**, người chơi chống lại cơ chế one-shot của boss. Chuột phải sử dụng bùa để gỡ lời nguyền và xua Trùng Tang trong phạm vi 24 block; **không xua boss thật**, bùa vẫn còn khi boss ở gần để phục vụ chiến đấu.
+
+## Lệnh kiểm tra
 
 ```mcfunction
 /time set 17000
-/summon zombie ~ ~ ~
-/summon zombie ~3 ~ ~
-/summon zombie ~6 ~ ~
+/give @s trungtang:bua_tran_trung
+/give @s trungtang:huyet_cau
+/summon trungtang:than_trung ~ ~ ~
+/summon trungtang:trung_tang ~ ~ ~
 ```
 
-Giết một zombie bằng kiếm: hai zombie còn lại được đánh dấu rồi lần lượt chết theo thứ tự ngẫu nhiên. Thử lại vào **12:00** bằng `/time set 6000` thì sẽ **không** có hiệu ứng. Không dùng `/kill` để kiểm tra vì lệnh này không tính là người chơi đánh chết mob.
+- Đặt nhiều zombie cạnh nhau, giết một con vào giờ 23:00 → xuất hiện thông báo đỏ và bóng ma; các con còn lại chết dần sau 0,5–2 giây.
+- Vào giờ 12:00 bằng `/time set 6000`, thử tương tự sẽ không kích hoạt.
+- Tấn công boss bằng kiếm không phù phép để kiểm tra miễn nhiễm. Sau đó thử kiếm phù phép hoặc kiếm phủ huyết cẩu.
+- Huyết Cẩu rơi khi **người chơi** giết sói/chó, không phải khi dùng lệnh `/kill`.
 
+## Build file .jar trên GitHub
 
-## Trùng tang chết lần lượt (v0.3.0)
+1. Vào [Actions](https://github.com/thanhkimpham312-code/trung-tang/actions).
+2. Chọn **Build Minecraft Fabric Mod**, mở một lần build **thành công**.
+3. Tải artifact `trung-tang-1.21.11`, giải nén và đưa `.jar` vào thư mục mods.
+4. Cài Minecraft Java **1.21.11**, Fabric Loader, Fabric API; dùng Java **21**.
 
-Khi người chơi hạ một mob trong giờ xấu và còn mob cùng loại trong phạm vi 50 block, thông báo ở chat được gửi nguyên văn:
-
-> trùng tang, tất cả những người trong gia đình chết từng người một
-
-- Mob cùng loại được đánh dấu ngay lúc kích hoạt bằng hiệu ứng **Glowing**. Thứ tự chết được xáo trộn ngẫu nhiên trước khi chuỗi bắt đầu.
-- Từng mob đã đánh dấu sẽ chết sau các khoảng chờ ngẫu nhiên 40–100 tick (tương đương 2–5 giây nếu server giữ 20 TPS), không còn chết cùng lúc.
-- Chỉ áp dụng với mob, không áp dụng với người chơi; có thể ảnh hưởng cả thú nuôi và dân làng thuộc cùng một loại với mob khởi phát.
-- Chuỗi được quản lý trong bộ nhớ máy chủ. Khi khởi động lại server giữa chuỗi, các cái chết chưa xảy ra sẽ không được tiếp tục (giới hạn của bản thử nghiệm).
-- Có thể đổi bán kính tại `BadHourSystem.RADIUS_BLOCKS`; khoảng chờ tại `MIN_DELAY_TICKS` và `MAX_DELAY_TICKS`.
-
-Các đề xuất mở rộng có nguồn tham khảo nằm tại [Ý tưởng bổ sung](docs/Y-TUONG-MO-RONG.md).
+**Lưu ý thử nghiệm:** Chưa xác minh chạy thực tế trong game. Các danh sách nguyền rủa và thời gian hồi được lưu trong bộ nhớ server, không duy trì sau khi tắt server. Đây là gameplay hư cấu; các nguồn cho dị bản được ghi ở [Tư liệu hình tượng Thần Trùng](docs/THAN-TRUNG.md).
