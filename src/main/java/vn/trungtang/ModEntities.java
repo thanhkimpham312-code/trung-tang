@@ -22,6 +22,6 @@ public class ModEntities {
 
     public static void register() {
         FabricDefaultAttributeRegistry.register(THAN_TRUNG, HorrorMob.createAttributes());
-        FabricDefaultAttributeRegistry.register(TRUNG_TANG, HorrorMob.createAttributes());
+        FabricDefaultAttributeRegistry.register(TRUNG_TANG, HorrorMob.createTrungTangAttributes());
     }
 }
