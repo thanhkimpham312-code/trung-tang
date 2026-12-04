@@ -104,9 +104,17 @@ public final class HorrorMob extends Monster {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (isManifestation()) return false;
-        // Absolute weapon immunity, including enchanted and Kiếm Trừ Tà.
-        // Non-weapon environmental hazards remain possible.
-        if (isThanTrung() && (source.getEntity() != null || source.getDirectEntity() != null)) return false;
+        // Thần Trùng is immune to other weapon attacks and projectiles.
+        // A DIRECT melee strike with Kiếm Trừ Tà is the one exception.
+        // Keeping vanilla attack handling preserves sword cooldown/durability.
+        if (isThanTrung() && (source.getEntity() != null || source.getDirectEntity() != null)) {
+            if (source.getDirectEntity() instanceof Player attacker
+                    && source.getEntity() == attacker
+                    && attacker.getMainHandItem().is(ModItems.KIEM_TRU_TA)) {
+                return super.hurtServer(level, source, amount);
+            }
+            return false;
+        }
         return super.hurtServer(level, source, amount);
     }
 
