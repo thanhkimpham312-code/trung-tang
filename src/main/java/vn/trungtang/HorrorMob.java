@@ -110,7 +110,9 @@ public final class HorrorMob extends Monster {
         if (isThanTrung() && (source.getEntity() != null || source.getDirectEntity() != null)) {
             if (source.getDirectEntity() instanceof Player attacker
                     && source.getEntity() == attacker
-                    && attacker.getMainHandItem().is(ModItems.KIEM_TRU_TA)) {
+                    && attacker.getMainHandItem().is(ModItems.KIEM_TRU_TA)
+                    // Bùa chỉ cần nằm trong túi đồ hoặc tay phụ, không cần cầm.
+                    && TrungTangMod.hasProtectiveTalisman(attacker)) {
                 return super.hurtServer(level, source, amount);
             }
             return false;
