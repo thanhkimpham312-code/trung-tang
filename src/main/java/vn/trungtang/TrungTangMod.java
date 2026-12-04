@@ -91,7 +91,17 @@ public final class TrungTangMod implements ModInitializer {
             boss.setTarget(player);
             return level.addFreshEntity(boss);
         }
-        return false;
+        // Fallback for caves or steep terrain: appear near the player even when
+        // the surface is too far away for the normal spawning algorithm.
+        BlockPos fallback = player.blockPosition().offset(3, 0, 0);
+        if (!level.getBlockState(fallback).isAir()
+                || !level.getBlockState(fallback.above()).isAir()) {
+            fallback = player.blockPosition();
+        }
+        HorrorMob boss = new HorrorMob(ModEntities.THAN_TRUNG, level);
+        boss.setPos(fallback.getX() + 0.5, fallback.getY(), fallback.getZ() + 0.5);
+        boss.setTarget(player);
+        return level.addFreshEntity(boss);
     }
 
     /** Reserved for future talisman curse-cancel effects. */
