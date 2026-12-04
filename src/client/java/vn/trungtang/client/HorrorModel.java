@@ -57,24 +57,24 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         PartDefinition eyeSocketR = birdHead.addOrReplaceChild("eye_socket_r", CubeListBuilder.create().texOffs(198, 25).addBox(-5.4f, -5.7f, -6.25f, 4, 2, 1), PartPose.ZERO);
         eyeSocketL.addOrReplaceChild("eye_l", CubeListBuilder.create().texOffs(210, 25).addBox(1.9f, -5.2f, -6.85f, 3, 1, 1), PartPose.ZERO);
         eyeSocketR.addOrReplaceChild("eye_r", CubeListBuilder.create().texOffs(220, 25).addBox(-4.9f, -5.2f, -6.85f, 3, 1, 1), PartPose.ZERO);
-        // Mõ chim nhô hẳn về phía trước: gốc rộng, sống mỏ dài dần thuôn,
-        // đầu mỏ móc xuống và hàm dưới. Khác hẳn một khối 'mũi' trên mặt.
-        // Dùng UV đỏ nguyên bản của texture để giữ nhận diện Thần Nanh Mỏ Đỏ.
+        // Compact open red bird beak: two distinct jaws with a visible gap.
+        // Shorter projection than v0.8.3: frontmost tip Z = -9.9 (was -13.5).
         PartDefinition beak = birdHead.addOrReplaceChild("beak",
                 CubeListBuilder.create().texOffs(230, 25)
-                        .addBox(-2.4f, -5.7f, -8.0f, 4.8f, 3.1f, 3.5f),
+                        .addBox(-1.8f, -5.2f, -7.2f, 3.6f, 2.0f, 2.7f),
                 PartPose.ZERO);
         beak.addOrReplaceChild("upper_beak",
                 CubeListBuilder.create().texOffs(230, 25)
-                        .addBox(-1.75f, -5.2f, -12.0f, 3.5f, 2.3f, 4.8f),
+                        .addBox(-1.3f, -5.0f, -9.6f, 2.6f, 1.7f, 3.1f),
                 PartPose.ZERO);
         beak.addOrReplaceChild("hooked_tip",
                 CubeListBuilder.create().texOffs(246, 25)
-                        .addBox(-1.05f, -4.7f, -13.5f, 2.1f, 3.3f, 2.2f),
+                        .addBox(-0.8f, -4.2f, -9.9f, 1.6f, 1.2f, 1.1f),
                 PartPose.ZERO);
+        // Lower jaw sits well below the upper jaw: mouth visibly open.
         beak.addOrReplaceChild("lower_beak",
                 CubeListBuilder.create().texOffs(231, 26)
-                        .addBox(-1.5f, -2.2f, -10.8f, 3.0f, 1.0f, 4.0f),
+                        .addBox(-1.15f, -1.8f, -8.7f, 2.3f, 0.85f, 2.2f),
                 PartPose.ZERO);
         root.addOrReplaceChild("collar", CubeListBuilder.create().texOffs(0, 42).addBox(-5.2f, -0.3f, -4.5f, 10, 3, 9), PartPose.ZERO);
         root.addOrReplaceChild("beard", CubeListBuilder.create().texOffs(40, 42).addBox(-3.5f, 1, -4.2f, 7, 5, 3), PartPose.ZERO);
