@@ -1,6 +1,6 @@
 # TRÙNG TANG — Minecraft Java Fabric 1.21.11
 
-**Phiên bản v0.8.2 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
+**Phiên bản v0.8.3 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
 
 ## 1. Giờ xấu quyết định thời điểm bắt đầu
 
@@ -15,7 +15,7 @@
 
 ## 2. Thần Trùng — ngoại hình cũ với cánh
 
-- **Model v0.8.2 giữ ngoại hình đầu chim, mắt trắng, mỏ đỏ, mũ đỏ, áo đỏ và đôi cánh vừa phải** của bản trước; đã khôi phục **hai tay riêng** có bàn tay và ba móng mỗi bên. Tay ở **phía trước ngực**, cánh bắt nguồn **phía sau vai**, hai bộ phận có chuyển động độc lập, không còn lẫn tay với cánh.
+- **Model v0.8.3 sửa mỏ chim**: sống mỏ nhô về trước, phần mỏ trên thuôn dần và đầu quặp xuống, có hàm dưới, tránh trông giống mũi người. **Hai tay đơn giản như tay player (khối 4×12×4)**, không còn bàn tay hoặc móng vuốt gắn thêm gây lỗi. Tay phía trước, cánh phía sau vai và chuyển động riêng, giữ nguyên mũ đỏ, mắt trắng và áo đỏ.
 - **Texture 256×256 khôi phục nguyên bản v0.7.0** để giữ màu và nhận diện Thần Trùng cũ. Model mới lấy texture cánh từ các UV lông sẵn có.
 - **250 HP**; di chuyển tốc độ 0.30; nếu mục tiêu cách hơn 20 block, boss có thể dịch chuyển lại gần.
 - **Cầm hoặc để Bùa Trấn Trùng ở bất kỳ vị trí inventory:** player không bị one-shot, chịu **6 HP sát thương xuyên giáp**. **Không có bùa:** một đòn có thể kết liễu ngay.
@@ -32,7 +32,7 @@
 
 ### Kiểm tra ngoại hình theo ảnh mẫu
 
-Lệnh kiểm tra boss: `/summon trungtang:than_trung ~ ~ ~`. Kiểm tra từ **phía trước**: hai tay và móng hiện rõ trước thân; nhìn từ **phía sau/bên hông**: hai cánh nằm lùi sau vai và vỗ độc lập. Trùng Tang thường vẫn dùng model và texture 64×64 riêng, không bị thay đổi theo boss.
+Lệnh kiểm tra boss: `/summon trungtang:than_trung ~ ~ ~`. Kiểm tra từ **phía trước**: hai tay hình khối liền như player và mỏ đỏ nhô hẳn khỏi mặt; nhìn **từ bên hông**: mỏ có sống dài và đầu quặp xuống; nhìn **từ phía sau**: hai cánh nằm lùi sau vai và vỗ độc lập. Trùng Tang thường vẫn dùng model và texture 64×64 riêng, không bị thay đổi theo boss.
 
 ## 4. Cách thử giờ xấu và chuyển giờ
 
