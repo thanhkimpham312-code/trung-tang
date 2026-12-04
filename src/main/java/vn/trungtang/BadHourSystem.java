@@ -2,192 +2,159 @@ package vn.trungtang;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.ChatFormatting;
+import net.minecraft.world.level.Level;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.phys.AABB;
 
-/**
- * Co che Trung Tang:
- * - Gio xau dung gio Minecraft; HUD lay chung quy tac tu class nay.
- * - Nguoi cho giet mot mob vao gio xau se danh dau cac mob cung EntityType
- *   trong ban kinh 50 block. Cac mob da danh dau chet lan luot, theo thu tu ngau nhien.
- * - Mot mob da duoc danh dau khong duoc kich hoat chuoi moi.
- * - Cac truong hop chet do chuoi khong tao them chuoi.
- */
+/** Executes one 50-block Trùng Tang sequence for each qualifying mob kill at any time of day. */
 public final class BadHourSystem {
     public static final int RADIUS_BLOCKS = 50;
-    // Chinh cac gio xau tai day: 23:00-01:59 va 03:00-04:59.
+    public static final int DEATH_INTERVAL_TICKS = 15; // 0.75 seconds at 20 TPS
     private static final int[] BAD_HOURS = {23, 0, 1, 3, 4};
-
-    // Moi cai chet cach nhau 10-40 ticks (0.5-2 giay tai 20 TPS).
-    private static final int MIN_DELAY_TICKS = 10;
-    private static final int MAX_DELAY_TICKS = 40;
-    private static final List<DeathSequence> ACTIVE_SEQUENCES = new ArrayList<>();
-    private static final Set<UUID> MARKED_ENTITIES = new HashSet<>();
-    private static boolean killingFromSequence = false;
+    private static final List<DeathSequence> ACTIVE = new ArrayList<>();
+    private static final Set<UUID> MARKED = new HashSet<>();
+    private static final Map<ResourceKey<Level>, Integer> PHENOMENON_COUNT = new HashMap<>();
+    private static boolean killingByCurse = false;
 
     private BadHourSystem() {}
 
     public static int hour(long dayTime) {
         return (int) ((Math.floorMod(dayTime, 24000L) + 6000L) % 24000L / 1000L);
     }
-
     public static int minute(long dayTime) {
         return (int) ((Math.floorMod(dayTime, 1000L) * 60L) / 1000L);
     }
-
     public static long dayNumber(long dayTime) {
-        return Math.max(1L, Math.floorDiv(dayTime, 24000L) + 1L);
+        return Math.max(1, Math.floorDiv(dayTime, 24000) + 1);
     }
-
     public static boolean isBadHour(long dayTime) {
-        int currentHour = hour(dayTime);
-        for (int badHour : BAD_HOURS) {
-            if (currentHour == badHour) return true;
-        }
+        for (int bad : BAD_HOURS) if (bad == hour(dayTime)) return true;
         return false;
     }
-
     public static boolean isNight(long dayTime) {
         int h = hour(dayTime);
         return h >= 19 || h < 5;
     }
 
-    private static int nextDelay() {
-        return ThreadLocalRandom.current().nextInt(MIN_DELAY_TICKS, MAX_DELAY_TICKS + 1);
-    }
-
     public static void register() {
-        ServerLivingEntityEvents.AFTER_DEATH.register((deadEntity, source) -> {
-            // Huyet Cau: cho/soi (Wolf) bi nguoi choi ha se roi 1 vat pham.
-            if (deadEntity.getType() == EntityType.WOLF
+        ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
+            // Huyết Cẩu is dropped only when the wolf was killed by a player.
+            if (dead.getType() == EntityType.WOLF
                     && source.getEntity() instanceof ServerPlayer
-                    && deadEntity.level() instanceof ServerLevel bloodLevel) {
-                bloodLevel.addFreshEntity(new ItemEntity(bloodLevel,
-                        deadEntity.getX(), deadEntity.getY() + 0.2, deadEntity.getZ(),
-                        new ItemStack(ModItems.HUYET_CAU)));
+                    && dead.level() instanceof ServerLevel wolfLevel) {
+                wolfLevel.addFreshEntity(new ItemEntity(wolfLevel, dead.getX(),
+                        dead.getY() + 0.2, dead.getZ(), new ItemStack(ModItems.HUYET_CAU)));
             }
-            if (!(deadEntity instanceof Mob victim)) return;
-
-            // Neu mob da bi danh dau chet som, xoa danh dau va khong tao chuoi moi.
-            if (MARKED_ENTITIES.remove(victim.getUUID())) return;
-            if (killingFromSequence) return;
-
-            // Chi bat dau chuoi khi nguoi cho truc tiep (hoac qua projectile) giet mob.
+            if (!(dead instanceof Mob victim)) return;
+            if (MARKED.remove(victim.getUUID()) || killingByCurse) return;
             if (!(source.getEntity() instanceof ServerPlayer killer)) return;
-            if (!(deadEntity.level() instanceof ServerLevel level)) return;
-            if (!isBadHour(level.getDayTime())) return;
+            if (!(victim.level() instanceof ServerLevel level)) return;
 
-            // Ban kinh hinh cau 50 block tinh tu vi tri mob vua chet.
-            AABB area = victim.getBoundingBox().inflate(RADIUS_BLOCKS);
-            double radiusSquared = (double) RADIUS_BLOCKS * RADIUS_BLOCKS;
-            List<Mob> sameSpecies = level.getEntitiesOfClass(Mob.class, area, other ->
-                    other != victim
-                            && other.isAlive()
-                            && other.getType() == victim.getType()
-                            && !MARKED_ENTITIES.contains(other.getUUID())
-                            && (!(other instanceof HorrorMob horror) || !horror.isManifestation())
-                            && other.distanceToSqr(victim) <= radiusSquared);
+            // Always allow Trùng Tang, regardless of the Minecraft time.
+            // Bad hours still visibly trigger it and tint the separate HUD clock red.
+            AABB searchArea = victim.getBoundingBox().inflate(RADIUS_BLOCKS);
+            double r2 = (double) RADIUS_BLOCKS * RADIUS_BLOCKS;
+            List<Mob> sameKind = level.getEntitiesOfClass(Mob.class, searchArea, mob ->
+                    mob != victim && mob.isAlive()
+                    && mob.getType() == victim.getType()
+                    && !MARKED.contains(mob.getUUID())
+                    && mob.distanceToSqr(victim) <= r2);
+            if (sameKind.isEmpty()) return;
 
-            if (sameSpecies.isEmpty()) return;
-
-            // Danh dau tat ca, nhung xao tron thu tu de tung con chet ngau nhien.
-            List<UUID> pending = new ArrayList<>(sameSpecies.size());
-            for (Mob other : sameSpecies) {
-                UUID id = other.getUUID();
-                if (MARKED_ENTITIES.add(id)) {
-                    pending.add(id);
-                    // Hieu ung phat sang giup nhan biet mob da bi danh dau.
-                    other.addEffect(new MobEffectInstance(MobEffects.GLOWING, 12000, 0));
+            List<UUID> victims = new ArrayList<>();
+            for (Mob mob : sameKind) {
+                if (MARKED.add(mob.getUUID())) {
+                    victims.add(mob.getUUID());
+                    mob.setPersistenceRequired();
                 }
             }
+            if (victims.isEmpty()) return;
 
-            if (pending.isEmpty()) return;
-            Collections.shuffle(pending);
-            ACTIVE_SEQUENCES.add(new DeathSequence(level, pending, nextDelay()));
-            showOmenBehindNext(level, pending.get(0));
-
-            // Hien dung noi dung thong bao duoc yeu cau (khong them ten mod).
+            Collections.shuffle(victims);
+            ACTIVE.add(new DeathSequence(level, victims));
             killer.sendSystemMessage(Component.literal(
                     "TRÙNG TANG, cả gia đình chết từng người một").withStyle(ChatFormatting.RED));
-        });
 
+            int count = PHENOMENON_COUNT.merge(level.dimension(), 1, Integer::sum);
+            if (count % 5 == 0) TrungTangMod.spawnBossFor(killer);
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> tickSequences());
     }
 
+    private static void pulse(ServerLevel level, Entity victim, boolean finalPulse) {
+        double x = victim.getX();
+        double y = victim.getY() + victim.getBbHeight() * 0.55;
+        double z = victim.getZ();
+        level.sendParticles(ParticleTypes.SMOKE, x, y, z,
+                finalPulse ? 36 : 16, 0.6, 0.75, 0.6, 0.015);
+        level.sendParticles(ParticleTypes.CRIMSON_SPORE, x, y, z,
+                finalPulse ? 45 : 20, 0.65, 0.8, 0.65, 0.025);
+    }
+
     private static void tickSequences() {
-        Iterator<DeathSequence> iterator = ACTIVE_SEQUENCES.iterator();
-        while (iterator.hasNext()) {
-            DeathSequence sequence = iterator.next();
-            if (--sequence.ticksUntilNextDeath > 0) continue;
+        Iterator<DeathSequence> it = ACTIVE.iterator();
+        while (it.hasNext()) {
+            DeathSequence sequence = it.next();
+            if (sequence.next >= sequence.victims.size()) {
+                it.remove();
+                continue;
+            }
 
-            // Bo qua mob da chet truoc, despawn, hoac khong con trong level.
-            while (sequence.nextIndex < sequence.victims.size()) {
-                UUID victimId = sequence.victims.get(sequence.nextIndex++);
-                MARKED_ENTITIES.remove(victimId);
-                Entity entity = sequence.level.getEntity(victimId);
-                if (!(entity instanceof Mob mob) || !mob.isAlive()) continue;
+            // The marked sequence continues even when a bad hour passes.
+            UUID nextId = sequence.victims.get(sequence.next);
+            Entity e = sequence.level.getEntity(nextId);
+            if (e instanceof Mob next && next.isAlive() && sequence.ticks % 3 == 0) {
+                pulse(sequence.level, next, false);
+            }
+            sequence.ticks++;
 
-                killingFromSequence = true;
+            if (sequence.ticks < DEATH_INTERVAL_TICKS) continue;
+            sequence.ticks = 0;
+
+            // Each tick window processes at most one survivor.
+            MARKED.remove(nextId);
+            sequence.next++;
+            if (e instanceof Mob mob && mob.isAlive()) {
+                pulse(sequence.level, mob, true);
+                killingByCurse = true;
                 try {
                     mob.kill(sequence.level);
                 } finally {
-                    killingFromSequence = false;
+                    killingByCurse = false;
                 }
-                sequence.ticksUntilNextDeath = nextDelay();
-                if (sequence.nextIndex < sequence.victims.size()) {
-                    showOmenBehindNext(sequence.level, sequence.victims.get(sequence.nextIndex));
-                }
-                break; // Moi khoang thoi gian chi co mot con chet.
             }
-
-            if (sequence.nextIndex >= sequence.victims.size()) {
-                iterator.remove();
-            }
+            if (sequence.next >= sequence.victims.size()) it.remove();
         }
     }
 
-    private static void showOmenBehindNext(ServerLevel level, UUID nextId) {
-        Entity found = level.getEntity(nextId);
-        if (!(found instanceof Mob next) || !next.isAlive()) return;
-        // Dung huong nhin cua con sap chet de xuat hien o phia sau no.
-        double rad = Math.toRadians(next.getYRot());
-        HorrorMob omen = new HorrorMob(ModEntities.THAN_TRUNG, level);
-        omen.setPos(next.getX() + Math.sin(rad) * 1.4,
-                next.getY(), next.getZ() - Math.cos(rad) * 1.4);
-        omen.setYRot(next.getYRot());
-        omen.setManifestation(34); // 1.7 giay: bong mo khong tan cong
-        level.addFreshEntity(omen);
-    }
-
     private static final class DeathSequence {
-        private final ServerLevel level;
-        private final List<UUID> victims;
-        private int nextIndex = 0;
-        private int ticksUntilNextDeath;
-
-        private DeathSequence(ServerLevel level, List<UUID> victims, int firstDelay) {
+        final ServerLevel level;
+        final List<UUID> victims;
+        int next = 0;
+        int ticks = 0;
+        DeathSequence(ServerLevel level, List<UUID> victims) {
             this.level = level;
             this.victims = victims;
-            this.ticksUntilNextDeath = firstDelay;
         }
     }
 }
