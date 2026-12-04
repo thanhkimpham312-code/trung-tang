@@ -59,6 +59,10 @@ public final class TrungTangMod implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> SILENCED_BOSS_DEATHS.clear());
     }
 
+    public static void silenceNextBossDeath(Player player) {
+        SILENCED_BOSS_DEATHS.add(player.getName().getString());
+    }
+
     public static boolean hasProtectiveTalisman(Player player) {
         for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
             if (stack.is(ModItems.BUA_TRAN_TRUNG)) return true;
