@@ -75,10 +75,6 @@ public final class TrungTangMod implements ModInitializer {
     public static boolean spawnBossFor(ServerPlayer player) {
         if (player.isCreative() || player.isSpectator()) return false;
         ServerLevel level = player.level();
-        if (!level.getEntitiesOfClass(HorrorMob.class,
-                player.getBoundingBox().inflate(100),
-                mob -> mob.isThanTrung() && !mob.isManifestation()).isEmpty()) return false;
-
         for (int attempt = 0; attempt < 16; attempt++) {
             int dx = level.random.nextInt(31) - 15;
             int dz = level.random.nextInt(31) - 15;
