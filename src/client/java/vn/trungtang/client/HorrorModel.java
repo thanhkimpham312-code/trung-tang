@@ -49,10 +49,10 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         birdHead.addOrReplaceChild("cap_band_lower", CubeListBuilder.create().texOffs(138, 25).addBox(-6.25f, -8.1f, -5.9f, 12, 1, 11), PartPose.ZERO);
         PartDefinition eyeSocketL = birdHead.addOrReplaceChild("eye_socket_l", CubeListBuilder.create().texOffs(186, 25).addBox(1.4f, -5.7f, -6.25f, 4, 2, 1), PartPose.ZERO);
         PartDefinition eyeSocketR = birdHead.addOrReplaceChild("eye_socket_r", CubeListBuilder.create().texOffs(198, 25).addBox(-5.4f, -5.7f, -6.25f, 4, 2, 1), PartPose.ZERO);
-        eyeSocketL.addOrReplaceChild("eye_l", CubeListBuilder.create().texOffs(210, 25).addBox(0.5f, 0.5f, -0.78f, 3, 1, 1), PartPose.ZERO);
-        eyeSocketR.addOrReplaceChild("eye_r", CubeListBuilder.create().texOffs(220, 25).addBox(0.5f, 0.5f, -0.78f, 3, 1, 1), PartPose.ZERO);
+        eyeSocketL.addOrReplaceChild("eye_l", CubeListBuilder.create().texOffs(210, 25).addBox(1.9f, -5.2f, -6.85f, 3, 1, 1), PartPose.ZERO);
+        eyeSocketR.addOrReplaceChild("eye_r", CubeListBuilder.create().texOffs(220, 25).addBox(-4.9f, -5.2f, -6.85f, 3, 1, 1), PartPose.ZERO);
         PartDefinition beak = birdHead.addOrReplaceChild("beak", CubeListBuilder.create().texOffs(230, 25).addBox(-1.5f, -5.8f, -8.6f, 3, 4, 4), PartPose.ZERO);
-        beak.addOrReplaceChild("beak_tip", CubeListBuilder.create().texOffs(246, 25).addBox(-1, -0.1f, -2.4f, 2, 2, 2), PartPose.ZERO);
+        beak.addOrReplaceChild("beak_tip", CubeListBuilder.create().texOffs(246, 25).addBox(-1, -2.3f, -10.4f, 2, 2, 2), PartPose.ZERO);
         root.addOrReplaceChild("collar", CubeListBuilder.create().texOffs(0, 42).addBox(-5.2f, -0.3f, -4.5f, 10, 3, 9), PartPose.ZERO);
         root.addOrReplaceChild("beard", CubeListBuilder.create().texOffs(40, 42).addBox(-3.5f, 1, -4.2f, 7, 5, 3), PartPose.ZERO);
         root.addOrReplaceChild("beard_tip", CubeListBuilder.create().texOffs(62, 42).addBox(-1.5f, 5.1f, -4.1f, 3, 3, 2), PartPose.ZERO);
