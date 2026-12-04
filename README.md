@@ -1,6 +1,6 @@
 # TRÙNG TANG — Minecraft Java Fabric 1.21.11
 
-**Phiên bản v0.8.4 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
+**Phiên bản v0.8.5 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
 
 ## 1. Giờ xấu quyết định thời điểm bắt đầu
 
@@ -15,7 +15,7 @@
 
 ## 2. Thần Trùng — ngoại hình cũ với cánh
 
-- **Model v0.8.4 thu mỏ chim ngắn và nhỏ hơn**, mỏ trên quặp nhẹ, hàm dưới tách ra để lộ khe miệng hé mở; vẫn giữ đầu chim, mũ đỏ, mắt trắng, áo đỏ và hai tay kiểu player (4×12×4) tách biệt với cánh phía sau.
+- **Model v0.8.5 hạ thấp mỏ và làm mỏ liền một khối**, thu ngắn và không có khe thủng hay hàm trên/hàm dưới tách rời; vẫn giữ đầu chim, mũ đỏ, mắt trắng, áo đỏ và hai tay kiểu player (4×12×4) tách biệt với cánh phía sau.
 - **Texture 256×256 khôi phục nguyên bản v0.7.0** để giữ màu và nhận diện Thần Trùng cũ. Model mới lấy texture cánh từ các UV lông sẵn có.
 - **250 HP**; di chuyển tốc độ 0.30; nếu mục tiêu cách hơn 20 block, boss có thể dịch chuyển lại gần.
 - **Cầm hoặc để Bùa Trấn Trùng ở bất kỳ vị trí inventory:** player không bị one-shot, chịu **6 HP sát thương xuyên giáp**. **Không có bùa:** một đòn có thể kết liễu ngay.
@@ -23,11 +23,11 @@
 - **Thần Trùng hoàn toàn miễn nhiễm với hiện tượng Trùng Tang**: không bị đánh dấu, không chết do chuỗi, và việc giết Thần Trùng cũng không tạo chuỗi cùng loài.
 - Thần Trùng đang nhắm đến người chơi chết sẽ biến mất và thông báo cái chết do boss bị chặn từ server.
 
-### Bùa Trấn Trùng – dùng bằng chuột phải
+### Bùa Trấn Trùng – chỉ có tác dụng thụ động
 
-- Cầm Bùa Trấn Trùng trên tay, **chuột phải vào không khí hoặc block** để kích hoạt (không cần nhấn giữ). Bùa phát hạt sáng và thông báo xác nhận.
-- Bùa giải dấu Trùng Tang cho các mob **trong vòng 24 block**, cứu những nạn nhân chưa chết trong chuỗi đang chạy và xua đuổi mob Trùng Tang thường gần đó. Không làm biến mất boss Thần Trùng thật.
-- Bùa chỉ tiêu hao khi giải được lời nguyền/xua tà và không có boss thật ở gần; nếu không có gì để giải, bùa vẫn còn. Bùa nằm trong inventory vẫn bảo vệ player khỏi một đòn chết ngay của boss.
+- **Không thể kích hoạt Bùa Trấn Trùng bằng chuột phải**: không có hiệu ứng, thông báo, tiêu hao vật phẩm hay thao tác giải nguyền khi chuột phải vào không khí/block.
+- Mang bùa trong inventory hoặc tay phụ là đủ để **chặn đòn one-shot của Thần Trùng**, giảm sát thương khi boss đánh, và cho phép Kiếm Trừ Tà đánh boss.
+- Bùa không bị tiêu hao do sử dụng, không có chức năng giải dấu Trùng Tang bằng chuột phải.
 
 ## 3. Kiếm Trừ Tà — icon mới và mô hình cầm tay 3D
 
@@ -39,7 +39,7 @@
 
 ### Kiểm tra ngoại hình theo ảnh mẫu
 
-Lệnh kiểm tra boss: `/summon trungtang:than_trung ~ ~ ~`. Kiểm tra từ **phía trước**: hai tay hình khối liền như player và mỏ đỏ ngắn hơn; nhìn **từ bên hông**: mỏ trên quặp nhẹ, khe miệng mở và hàm dưới tách biệt; nhìn **từ phía sau**: hai cánh nằm lùi sau vai và vỗ độc lập. Trùng Tang thường vẫn dùng model và texture 64×64 riêng, không bị thay đổi theo boss.
+Lệnh kiểm tra boss: `/summon trungtang:than_trung ~ ~ ~`. Kiểm tra từ **phía trước**: hai tay hình khối liền như player và **mỏ đỏ thấp xuống dưới mắt**; nhìn **từ bên hông**: mỏ ngắn, liền khối, **không có lỗ hoặc hàm dưới tách rời**; nhìn **từ phía sau**: hai cánh nằm lùi sau vai và vỗ độc lập. Trùng Tang thường vẫn dùng model và texture 64×64 riêng, không bị thay đổi theo boss.
 
 ## 4. Cách thử giờ xấu và chuyển giờ
 
@@ -69,7 +69,7 @@ Kiểm tra Kiếm Trừ Tà:
 ```
 Thử Thần Trùng ở Survival bằng Kiếm Trừ Tà **khi không có bùa trong inventory**: boss không mất máu. Đặt một Bùa Trấn Trùng vào một ô túi đồ, tiếp tục chém bằng Kiếm Trừ Tà: boss nhận 10 damage danh nghĩa khi đánh đủ lực. Kiếm gỗ vanilla vẫn không gây sát thương lên boss. Kiếm Trừ Tà vẫn gây sát thương cho Trùng Tang bình thường dù không có bùa.
 
-Thử bùa: `/give @s trungtang:bua_tran_trung`, cầm bùa rồi nhấp chuột phải vào không khí và block. Phải thấy hạt sáng và thông báo trong chat. Trong giờ xấu, bắt đầu chuỗi Trùng Tang ở cạnh player rồi nhấp chuột phải để kiểm tra hủy dấu cho các nạn nhân chưa chết.
+Thử bùa: `/give @s trungtang:bua_tran_trung`, cầm bùa và nhấp chuột phải vào không khí và block: **không có hiệu ứng hay tiêu hao bùa**. Bùa chỉ bảo vệ khi nằm trong túi đồ hoặc tay phụ; kết hợp Kiếm Trừ Tà để thử sát thương lên Thần Trùng.
 
 ## 5. Build trên GitHub
 
