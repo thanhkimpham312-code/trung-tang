@@ -37,31 +37,14 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("human_head", CubeListBuilder.create().texOffs(0, 0).addBox(-5, -10, -5, 10, 10, 10), PartPose.ZERO);
         root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(42, 0).addBox(-5, 0, -3, 10, 15, 6), PartPose.ZERO);
-        // TWO real arms on the front of the torso, independent from the wings.
-        // Red/dark sleeves retain the original arm UVs; palms and three talons
-        // use the dark charcoal feather UV region of the same 256px texture.
-        PartDefinition armL = root.addOrReplaceChild("left_arm",
+        // Tay Minecraft kiểu player: mỗi tay chỉ gồm một khối 4x12x4.
+        // Bỏ toàn bộ lòng bàn tay/móng vuốt phụ gây chồng hình và lỗi texture.
+        root.addOrReplaceChild("left_arm",
                 CubeListBuilder.create().texOffs(76, 0).addBox(-1, -2, -2, 4, 12, 4),
                 PartPose.offset(6.4f, 2.5f, -1.4f));
-        PartDefinition armR = root.addOrReplaceChild("right_arm",
+        root.addOrReplaceChild("right_arm",
                 CubeListBuilder.create().texOffs(94, 0).addBox(-3, -2, -2, 4, 12, 4),
                 PartPose.offset(-6.4f, 2.5f, -1.4f));
-        armL.addOrReplaceChild("left_palm",
-                CubeListBuilder.create().texOffs(148, 0).addBox(-1, 9.5f, -2.1f, 4, 3.5f, 4),
-                PartPose.ZERO);
-        armR.addOrReplaceChild("right_palm",
-                CubeListBuilder.create().texOffs(148, 0).addBox(-3, 9.5f, -2.1f, 4, 3.5f, 4),
-                PartPose.ZERO);
-        for (int finger = 0; finger < 3; finger++) {
-            armL.addOrReplaceChild("left_talon_" + finger,
-                    CubeListBuilder.create().texOffs(155, 0)
-                            .addBox(-0.6f + finger * 1.35f, 12.5f, -2.4f, 0.8f, 3.5f, 1.5f),
-                    PartPose.ZERO);
-            armR.addOrReplaceChild("right_talon_" + finger,
-                    CubeListBuilder.create().texOffs(155, 0)
-                            .addBox(-3.1f + finger * 1.35f, 12.5f, -2.4f, 0.8f, 3.5f, 1.5f),
-                    PartPose.ZERO);
-        }
         root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(112, 0).addBox(-2, 0, -2, 4, 11, 4), PartPose.offset(2.4f, 14, 0));
         root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(130, 0).addBox(-2, 0, -2, 4, 11, 4), PartPose.offset(-2.4f, 14, 0));
         PartDefinition birdHead = root.addOrReplaceChild("bird_head", CubeListBuilder.create().texOffs(148, 0).addBox(-5.5f, -11, -5, 11, 11, 10), PartPose.ZERO);
@@ -74,8 +57,25 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         PartDefinition eyeSocketR = birdHead.addOrReplaceChild("eye_socket_r", CubeListBuilder.create().texOffs(198, 25).addBox(-5.4f, -5.7f, -6.25f, 4, 2, 1), PartPose.ZERO);
         eyeSocketL.addOrReplaceChild("eye_l", CubeListBuilder.create().texOffs(210, 25).addBox(1.9f, -5.2f, -6.85f, 3, 1, 1), PartPose.ZERO);
         eyeSocketR.addOrReplaceChild("eye_r", CubeListBuilder.create().texOffs(220, 25).addBox(-4.9f, -5.2f, -6.85f, 3, 1, 1), PartPose.ZERO);
-        PartDefinition beak = birdHead.addOrReplaceChild("beak", CubeListBuilder.create().texOffs(230, 25).addBox(-1.5f, -5.8f, -8.6f, 3, 4, 4), PartPose.ZERO);
-        beak.addOrReplaceChild("beak_tip", CubeListBuilder.create().texOffs(246, 25).addBox(-1, -2.3f, -10.4f, 2, 2, 2), PartPose.ZERO);
+        // Mõ chim nhô hẳn về phía trước: gốc rộng, sống mỏ dài dần thuôn,
+        // đầu mỏ móc xuống và hàm dưới. Khác hẳn một khối 'mũi' trên mặt.
+        // Dùng UV đỏ nguyên bản của texture để giữ nhận diện Thần Nanh Mỏ Đỏ.
+        PartDefinition beak = birdHead.addOrReplaceChild("beak",
+                CubeListBuilder.create().texOffs(230, 25)
+                        .addBox(-2.4f, -5.7f, -8.0f, 4.8f, 3.1f, 3.5f),
+                PartPose.ZERO);
+        beak.addOrReplaceChild("upper_beak",
+                CubeListBuilder.create().texOffs(230, 25)
+                        .addBox(-1.75f, -5.2f, -12.0f, 3.5f, 2.3f, 4.8f),
+                PartPose.ZERO);
+        beak.addOrReplaceChild("hooked_tip",
+                CubeListBuilder.create().texOffs(246, 25)
+                        .addBox(-1.05f, -4.7f, -13.5f, 2.1f, 3.3f, 2.2f),
+                PartPose.ZERO);
+        beak.addOrReplaceChild("lower_beak",
+                CubeListBuilder.create().texOffs(231, 26)
+                        .addBox(-1.5f, -2.2f, -10.8f, 3.0f, 1.0f, 4.0f),
+                PartPose.ZERO);
         root.addOrReplaceChild("collar", CubeListBuilder.create().texOffs(0, 42).addBox(-5.2f, -0.3f, -4.5f, 10, 3, 9), PartPose.ZERO);
         root.addOrReplaceChild("beard", CubeListBuilder.create().texOffs(40, 42).addBox(-3.5f, 1, -4.2f, 7, 5, 3), PartPose.ZERO);
         root.addOrReplaceChild("beard_tip", CubeListBuilder.create().texOffs(62, 42).addBox(-1.5f, 5.1f, -4.1f, 3, 3, 2), PartPose.ZERO);
