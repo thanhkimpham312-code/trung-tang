@@ -13,23 +13,25 @@ import vn.trungtang.BloodWeapon;
 import vn.trungtang.ModItems;
 
 /**
- * De: vu khi o slot 1, Huyet Cau o slot 2; ton 3 cap kinh nghiem.
- * Mixin tai duoi createResult de khong can thay the logic vanilla.
+ * Wooden Sword + Huyết Cẩu -> Kiếm Trừ Tà, costing three experience levels.
+ * Inject at HEAD because vanilla createResult can return early for unknown ingredients.
  */
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin {
     @Shadow @Final private DataSlot cost;
+    @Shadow private int repairItemCountCost;
 
-    @Inject(method = "createResult", at = @At("TAIL"))
-    private void trungtang$applyBlood(CallbackInfo ci) {
+    @Inject(method = "createResult", at = @At("HEAD"), cancellable = true)
+    private void trungtang$makeExorcistSword(CallbackInfo ci) {
         AnvilMenu menu = (AnvilMenu) (Object) this;
-        ItemStack weapon = menu.getSlot(0).getItem();
+        ItemStack input = menu.getSlot(0).getItem();
         ItemStack blood = menu.getSlot(1).getItem();
-        if (!BloodWeapon.isWeapon(weapon) || !blood.is(ModItems.HUYET_CAU)
-                || BloodWeapon.isCoated(weapon)) return;
+        if (!BloodWeapon.isWeapon(input) || !blood.is(ModItems.HUYET_CAU)) return;
 
-        menu.getSlot(2).set(BloodWeapon.infuse(weapon));
-        cost.set(3);
+        menu.getSlot(2).set(BloodWeapon.infuse(input));
+        this.cost.set(3);
+        this.repairItemCountCost = 1;
         menu.broadcastChanges();
+        ci.cancel();
     }
 }
