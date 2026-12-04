@@ -26,7 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.phys.AABB;
 
-/** Executes one 50-block Trùng Tang sequence for each qualifying mob kill at any time of day. */
+/** Starts a 50-block Trùng Tang sequence only during bad hours; completion is time-independent. */
 public final class BadHourSystem {
     public static final int RADIUS_BLOCKS = 50;
     public static final int DEATH_INTERVAL_TICKS = 15; // 0.75 seconds at 20 TPS
@@ -69,9 +69,12 @@ public final class BadHourSystem {
             if (MARKED.remove(victim.getUUID()) || killingByCurse) return;
             if (!(source.getEntity() instanceof ServerPlayer killer)) return;
             if (!(victim.level() instanceof ServerLevel level)) return;
+            // Only a death DURING a bad hour can BEGIN a Trùng Tang sequence.
+            // The tick-based sequence below never checks this condition again.
+            if (!isBadHour(level.getDayTime())) return;
 
-            // Always allow Trùng Tang, regardless of the Minecraft time.
-            // Bad hours still visibly trigger it and tint the separate HUD clock red.
+            // This branch is reached only during a bad hour. Existing
+            // marked mobs continue dying after the clock turns normal.
             AABB searchArea = victim.getBoundingBox().inflate(RADIUS_BLOCKS);
             double r2 = (double) RADIUS_BLOCKS * RADIUS_BLOCKS;
             List<Mob> sameKind = level.getEntitiesOfClass(Mob.class, searchArea, mob ->
