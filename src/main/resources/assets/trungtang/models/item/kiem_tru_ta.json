@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "trungtang:item/kiem_tru_ta"
+  }
+}
