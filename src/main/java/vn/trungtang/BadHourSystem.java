@@ -134,10 +134,31 @@ public final class BadHourSystem {
             if (sequence.ticks < DEATH_INTERVAL_TICKS) continue;
             sequence.ticks = 0;
 
-            // Each tick window processes at most one survivor.
-            MARKED.remove(nextId);
-            sequence.next++;
-            if (e instanceof Mob mob && mob.isAlive()) {
+            // A marked victim that is temporarily in an unloaded chunk must NOT
+            // be forgotten. Prefer an available marked mob; wait for unloaded
+            // victims to return after the other victims have died.
+            int loadedIndex = -1;
+            boolean hasPending = false;
+            for (int i = sequence.next; i < sequence.victims.size(); i++) {
+                UUID id = sequence.victims.get(i);
+                if (!MARKED.contains(id)) continue;
+                hasPending = true;
+                Entity candidate = sequence.level.getEntity(id);
+                if (candidate instanceof Mob candidateMob && candidateMob.isAlive()) {
+                    loadedIndex = i;
+                    break;
+                }
+            }
+            if (!hasPending) {
+                it.remove();
+                continue;
+            }
+            if (loadedIndex < 0) continue; // All surviving victims are unloaded.
+
+            Collections.swap(sequence.victims, sequence.next, loadedIndex);
+            UUID currentId = sequence.victims.get(sequence.next++);
+            Entity victimToKill = sequence.level.getEntity(currentId);
+            if (victimToKill instanceof Mob mob && mob.isAlive()) {
                 pulse(sequence.level, mob, true);
                 killingByCurse = true;
                 try {
@@ -146,6 +167,9 @@ public final class BadHourSystem {
                     killingByCurse = false;
                 }
             }
+            MARKED.remove(currentId);
+            // The sequence remains active until each marked mob has actually
+            // died (or was killed by another cause), even outside bad hours.
             if (sequence.next >= sequence.victims.size()) it.remove();
         }
     }
