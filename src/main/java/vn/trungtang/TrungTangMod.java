@@ -45,7 +45,8 @@ public final class TrungTangMod implements ModInitializer {
                 SILENCED_BOSS_DEATHS.add(player.getName().getString());
             }
             // Any player death immediately removes the Thần Trùng targeting them.
-            if (player.level() instanceof ServerLevel level) {
+            {
+                ServerLevel level = player.level();
                 var vanishing = new ArrayList<HorrorMob>();
                 for (Entity entity : level.getAllEntities()) {
                     if (entity instanceof HorrorMob mob && mob.isThanTrung()
