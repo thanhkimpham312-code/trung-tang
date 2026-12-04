@@ -66,6 +66,9 @@ public final class BadHourSystem {
                         dead.getY() + 0.2, dead.getZ(), new ItemStack(ModItems.HUYET_CAU)));
             }
             if (!(dead instanceof Mob victim)) return;
+            // The boss is fully immune to Trùng Tang: its death never starts
+            // a same-species curse and it can never become a marked victim.
+            if (victim instanceof HorrorMob horror && horror.isThanTrung()) return;
             if (MARKED.remove(victim.getUUID()) || killingByCurse) return;
             if (!(source.getEntity() instanceof ServerPlayer killer)) return;
             if (!(victim.level() instanceof ServerLevel level)) return;
@@ -79,6 +82,7 @@ public final class BadHourSystem {
             double r2 = (double) RADIUS_BLOCKS * RADIUS_BLOCKS;
             List<Mob> sameKind = level.getEntitiesOfClass(Mob.class, searchArea, mob ->
                     mob != victim && mob.isAlive()
+                    && (!(mob instanceof HorrorMob horror) || !horror.isThanTrung())
                     && mob.getType() == victim.getType()
                     && !MARKED.contains(mob.getUUID())
                     && mob.distanceToSqr(victim) <= r2);
@@ -144,6 +148,10 @@ public final class BadHourSystem {
                 if (!MARKED.contains(id)) continue;
                 hasPending = true;
                 Entity candidate = sequence.level.getEntity(id);
+                if (candidate instanceof HorrorMob horror && horror.isThanTrung()) {
+                    MARKED.remove(id); // defense against any stale marked-boss entry
+                    continue;
+                }
                 if (candidate instanceof Mob candidateMob && candidateMob.isAlive()) {
                     loadedIndex = i;
                     break;
@@ -158,7 +166,8 @@ public final class BadHourSystem {
             Collections.swap(sequence.victims, sequence.next, loadedIndex);
             UUID currentId = sequence.victims.get(sequence.next++);
             Entity victimToKill = sequence.level.getEntity(currentId);
-            if (victimToKill instanceof Mob mob && mob.isAlive()) {
+            if (victimToKill instanceof Mob mob && mob.isAlive()
+                    && (!(mob instanceof HorrorMob horror) || !horror.isThanTrung())) {
                 pulse(sequence.level, mob, true);
                 killingByCurse = true;
                 try {
@@ -172,6 +181,24 @@ public final class BadHourSystem {
             // died (or was killed by another cause), even outside bad hours.
             if (sequence.next >= sequence.victims.size()) it.remove();
         }
+    }
+
+    /**
+     * A right-clicked Bùa Trấn Trùng breaks the marks on nearby mobs.
+     * The queued deaths check MARKED before killing, so cured victims survive.
+     * Returns the number of rescued living mobs.
+     */
+    public static int liftNearbyCurse(ServerPlayer player, double radius) {
+        ServerLevel level = player.level();
+        double radiusSq = radius * radius;
+        int rescued = 0;
+        for (Mob mob : level.getEntitiesOfClass(Mob.class,
+                player.getBoundingBox().inflate(radius),
+                other -> MARKED.contains(other.getUUID())
+                        && other.distanceToSqr(player) <= radiusSq)) {
+            if (MARKED.remove(mob.getUUID())) rescued++;
+        }
+        return rescued;
     }
 
     private static final class DeathSequence {
