@@ -41,9 +41,9 @@ def validate(path):
             if info.file_size > 8*1024*1024 or total > 30*1024*1024:
                 raise ValueError(f"Oversized JAR content: {name}")
             data = archive.read(info)
-            if name.endswith(".class") and not data.startswith(b"\\xca\\xfe\\xba\\xbe"):
+            if name.endswith(".class") and not data.startswith(b"\xca\xfe\xba\xbe"):
                 raise ValueError(f"Invalid class file: {name}")
-            if name.endswith(".png") and not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            if name.endswith(".png") and not data.startswith(b"\x89PNG\r\n\x1a\n"):
                 raise ValueError(f"Invalid PNG: {name}")
             if name.endswith(".json"):
                 json.loads(data)
