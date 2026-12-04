@@ -90,9 +90,13 @@ public final class HorrorMob extends Monster {
         if (isThanTrung() && target instanceof Player player && !player.isCreative() && !player.isSpectator()) {
             DamageSource piercing = new DamageSource(level.registryAccess()
                     .lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(THAN_TRUNG_DAMAGE), this);
-            // Recorded before the hit to mute the corresponding death broadcast if lethal.
-            if (player.getHealth() <= 6.0f) TrungTangMod.silenceNextBossDeath(player);
-            return player.hurtServer(level, piercing, 6.0f);
+            boolean protectedByBua = TrungTangMod.hasProtectiveTalisman(player);
+            float damage = protectedByBua ? 6.0f : 10000.0f;
+            // Notify the message filter before dispatching the lethal damage event.
+            if (!protectedByBua || player.getHealth() <= damage) {
+                TrungTangMod.silenceNextBossDeath(player);
+            }
+            return player.hurtServer(level, piercing, damage);
         }
         return super.doHurtTarget(level, target);
     }
