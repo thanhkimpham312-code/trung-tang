@@ -37,8 +37,31 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("human_head", CubeListBuilder.create().texOffs(0, 0).addBox(-5, -10, -5, 10, 10, 10), PartPose.ZERO);
         root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(42, 0).addBox(-5, 0, -3, 10, 15, 6), PartPose.ZERO);
-        root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(76, 0).addBox(-1, -2, -2, 4, 14, 4), PartPose.offset(6, 2, 0));
-        root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(94, 0).addBox(-3, -2, -2, 4, 14, 4), PartPose.offset(-6, 2, 0));
+        // TWO real arms on the front of the torso, independent from the wings.
+        // Red/dark sleeves retain the original arm UVs; palms and three talons
+        // use the dark charcoal feather UV region of the same 256px texture.
+        PartDefinition armL = root.addOrReplaceChild("left_arm",
+                CubeListBuilder.create().texOffs(76, 0).addBox(-1, -2, -2, 4, 12, 4),
+                PartPose.offset(6.4f, 2.5f, -1.4f));
+        PartDefinition armR = root.addOrReplaceChild("right_arm",
+                CubeListBuilder.create().texOffs(94, 0).addBox(-3, -2, -2, 4, 12, 4),
+                PartPose.offset(-6.4f, 2.5f, -1.4f));
+        armL.addOrReplaceChild("left_palm",
+                CubeListBuilder.create().texOffs(148, 0).addBox(-1, 9.5f, -2.1f, 4, 3.5f, 4),
+                PartPose.ZERO);
+        armR.addOrReplaceChild("right_palm",
+                CubeListBuilder.create().texOffs(148, 0).addBox(-3, 9.5f, -2.1f, 4, 3.5f, 4),
+                PartPose.ZERO);
+        for (int finger = 0; finger < 3; finger++) {
+            armL.addOrReplaceChild("left_talon_" + finger,
+                    CubeListBuilder.create().texOffs(155, 0)
+                            .addBox(-0.6f + finger * 1.35f, 12.5f, -2.4f, 0.8f, 3.5f, 1.5f),
+                    PartPose.ZERO);
+            armR.addOrReplaceChild("right_talon_" + finger,
+                    CubeListBuilder.create().texOffs(155, 0)
+                            .addBox(-3.1f + finger * 1.35f, 12.5f, -2.4f, 0.8f, 3.5f, 1.5f),
+                    PartPose.ZERO);
+        }
         root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(112, 0).addBox(-2, 0, -2, 4, 11, 4), PartPose.offset(2.4f, 14, 0));
         root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(130, 0).addBox(-2, 0, -2, 4, 11, 4), PartPose.offset(-2.4f, 14, 0));
         PartDefinition birdHead = root.addOrReplaceChild("bird_head", CubeListBuilder.create().texOffs(148, 0).addBox(-5.5f, -11, -5, 11, 11, 10), PartPose.ZERO);
@@ -63,10 +86,10 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         // Chỉ bổ sung đôi cánh có lông, xòe vừa đủ nhìn rõ từ trước và sau.
         PartDefinition wingL = root.addOrReplaceChild("left_wing",
                 CubeListBuilder.create().texOffs(150, 42).addBox(0, 0, -1.5f, 8, 13, 3),
-                PartPose.offset(5.0f, 2.1f, 1.0f));
+                PartPose.offset(5.8f, 2.1f, 3.7f));
         PartDefinition wingR = root.addOrReplaceChild("right_wing",
                 CubeListBuilder.create().texOffs(166, 42).addBox(-8, 0, -1.5f, 8, 13, 3),
-                PartPose.offset(-5.0f, 2.1f, 1.0f));
+                PartPose.offset(-5.8f, 2.1f, 3.7f));
         wingL.addOrReplaceChild("left_wing_tip",
                 CubeListBuilder.create().texOffs(182, 42).addBox(4, 10.5f, -1.1f, 4, 5, 2),
                 PartPose.ZERO);
@@ -85,7 +108,9 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
     @Override public void setupAnim(HorrorRenderState state) {
         super.setupAnim(state);
         boolean bird = !state.trungTang;
-        humanHead.visible = body.visible = leftArm.visible = rightArm.visible = !bird;
+        humanHead.visible = body.visible = !bird;
+        // Separate movable arms always remain visible on the bird boss.
+        leftArm.visible = rightArm.visible = true;
         birdHead.visible = robe.visible = collar.visible = beard.visible = beardTip.visible = robeHem.visible = bird;
         leftWing.visible = rightWing.visible = bird;
         humanHead.xRot = birdHead.xRot = state.xRot * Mth.DEG_TO_RAD;
@@ -94,12 +119,19 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         float sway = 0.80f * state.walkAnimationSpeed;
         leftLeg.xRot = Mth.cos(walk) * sway;
         rightLeg.xRot = Mth.cos(walk + Mth.PI) * sway;
-        leftArm.xRot = -0.4f + Mth.cos(walk + Mth.PI) * sway * 0.5f;
-        rightArm.xRot = -0.4f + Mth.cos(walk) * sway * 0.5f;
+        // Arms hang forward and swing separately during walking or attacking.
+        leftArm.xRot = -0.30f + Mth.cos(walk + Mth.PI) * sway * 0.45f;
+        rightArm.xRot = -0.30f + Mth.cos(walk) * sway * 0.45f;
+        leftArm.zRot = -0.08f;
+        rightArm.zRot = 0.08f;
+        leftArm.yRot = rightArm.yRot = 0.0f;
+
+        // Wings are rooted BEHIND the shoulders and flap independently.
         float flap = Mth.cos(state.ageInTicks * 0.17f) * 0.12f;
-        leftWing.zRot = -0.22f + flap;
-        rightWing.zRot = 0.22f - flap;
-        leftWing.yRot = -0.08f;
-        rightWing.yRot = 0.08f;
+        leftWing.zRot = -0.24f + flap;
+        rightWing.zRot = 0.24f - flap;
+        leftWing.yRot = -0.12f;
+        rightWing.yRot = 0.12f;
+        leftWing.xRot = rightWing.xRot = 0.03f;
     }
 }
