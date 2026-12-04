@@ -1,68 +1,58 @@
-# Trùng Tang — Minecraft Java Fabric 1.21.11
+# TRÙNG TANG — Minecraft Java / Fabric 1.21.11
 
-**Bản thử nghiệm v0.4.0.** Mod kinh dị lấy cảm hứng từ chuyện kể dân gian Việt Nam. Không khẳng định có hiện tượng siêu nhiên thật.
+**Source version 0.5.0.** Cơ chế lấy cảm hứng từ truyền thuyết dân gian Việt Nam; hoàn toàn là gameplay hư cấu.
 
-## Đồng hồ ngày đêm và giờ xấu
+## 1. Trùng Tang lan truyền
 
-- Góc phải trên chỉ hiển thị giờ Minecraft dạng `HH:mm`, màu trắng bình thường và **đỏ** trong giờ xấu.
-- Giờ xấu mặc định: **23:00–01:59** và **03:00–04:59**.
-- Ngày Minecraft dài 24.000 tick (20 phút thực tế khi server chạy đủ 20 TPS).
+- Một người chơi giết mob và vẫn còn **mob cùng loại trong bán kính 50 block** sẽ kích hoạt hiện tượng Trùng Tang **bất kỳ giờ nào**.
+- **Giờ xấu (23:00–01:59 và 03:00–04:59) vẫn có thể kích hoạt**, và đồng hồ góc trên phải chuyển chữ sang màu đỏ. Không bắt buộc đang là giờ xấu để xảy ra trùng tang.
+- Các mob trong vùng được **đánh dấu theo UUID**, thứ tự chết được xáo trộn. Mỗi mob chết sau **15 tick (0,75 giây tại 20 TPS)** so với con trước, cho tới khi chuỗi kết thúc. Khi giờ xấu chuyển sang giờ bình thường, chuỗi đã kích hoạt **vẫn tiếp tục**.
+- Trước khi nạn nhân chết, xuất hiện **nhiều particle SMOKE màu đen và CRIMSON_SPORE màu đỏ** quanh cơ thể; đã bỏ thực thể bóng Thần Trùng mờ ảo.
+- Thông báo màu đỏ: **TRÙNG TANG, cả gia đình chết từng người một**.
+- **Cứ 5 lần hiện tượng bắt đầu có nạn nhân được đánh dấu** trong mỗi chiều không gian thì cố triệu hồi **một boss Thần Trùng** gần người chơi gây ra lần thứ 5. Nếu boss đang ở gần, không triệu hồi trùng.
+- Không truyền lời nguyền từ những mob chết do chính chuỗi; mob đã đánh dấu không tham gia chuỗi mới. Player không phải nạn nhân của chuỗi đồng loại.
+- Các chuỗi đang chạy lưu ở RAM máy chủ, chưa lưu qua lần khởi động lại.
 
-## Trùng tang lan theo loài
+## 2. Thần Trùng — boss đầu chim
 
-Khi **người chơi** giết một mob vào giờ xấu, các mob **cùng EntityType trong bán kính hình cầu 50 block** được đánh dấu bằng hiệu ứng phát sáng. Thứ tự chết của chúng được xáo trộn **ngẫu nhiên**. Trước mỗi cái chết, **bóng Thần Trùng mờ** sẽ xuất hiện sau lưng nạn nhân kế tiếp trong khoảng 1,7 giây.
+- Model 3D xây dựng lại: **đầu quái điểu, mỏ đỏ dài và cong, mào, cánh nhiều lớp, lông đuôi, móng vuốt**, texture tối màu thay bản tím trước.
+- **250 HP**, tốc độ di chuyển 0.30, dịch chuyển tới gần người chơi đang bị truy đuổi khi cách trên 20 block.
+- **Không có Bùa Trấn Trùng trong inventory:** đòn đánh cận chiến của boss sẽ kết liễu ngay.
+- **Có Bùa Trấn Trùng bất kỳ ô trong inventory hoặc tay phụ:** boss đánh **6 damage xuyên giáp**, thay vì one-shot. Bùa không nhất thiết phải cầm trên tay.
+- **Miễn nhiễm toàn bộ sát thương từ vũ khí**, kể cả vũ khí phù phép và Kiếm Trừ Tà. Boss vẫn có thể nhận sát thương do môi trường.
+- **Khi player chết**, Thần Trùng đang nhắm tới player biến mất ngay, và death message do boss giết được chặn từ server.
+- Bỏ cơ chế boss xuất hiện ngẫu nhiên trước đây. Boss được kích hoạt theo **mỗi 5 hiện tượng Trùng Tang**.
 
-Khoảng cách giữa các cái chết: **10–40 tick**, tương đương **0,5–2 giây ở 20 TPS** (TPS thấp sẽ khiến thời gian thực lâu hơn). Không giết người chơi theo chuỗi này, không kích hoạt chuỗi mới từ các cái chết do hiệu ứng.
+## 3. Kiếm Trừ Tà và Huyết Cẩu
 
-Thông báo **màu đỏ** trong chat, đúng nội dung:
+- Hạ chó/sói Minecraft (wolf) bằng player làm rơi **Huyết Cẩu**.
+- Dùng **đe**: ô 1 đặt **kiếm gỗ vanilla**, ô 2 đặt **Huyết Cẩu**, phí **3 cấp kinh nghiệm**. Kết quả là vật phẩm mới **Kiếm Trừ Tà** có texture và ID riêng, không phủ lên rìu hay kiếm khác.
+- Kiếm Trừ Tà: **3 damage** với sinh vật thường; **10 damage** với **Trùng Tang** (và các tà ma tương thích được hỗ trợ sau); **1.7 attack speed**; **360 durability**.
+- **Ngoại lệ quan trọng:** boss Thần Trùng **không mất máu** trước bất kỳ vũ khí nào, kể cả Kiếm Trừ Tà, theo yêu cầu miễn nhiễm tuyệt đối.
 
-> TRÙNG TANG, cả gia đình chết từng người một
+## 4. Trứng triệu hồi
 
-## Thần Trùng — boss Thần Nanh Mỏ Đỏ
+- **Đã bỏ hoàn toàn Trứng Trùng Tang** khỏi đăng ký item và creative tab.
+- **Trứng Thần Trùng** có icon tối màu, dấu đỏ được vẽ lại. Kiểm tra bằng `/give @s trungtang:than_trung_spawn_egg`.
 
-Ngoại hình **đầu chim, mỏ dài đỏ, có mào và đôi cánh** — tạo hình mới của mod lấy cảm hứng từ một số dị bản về chim thần nanh mỏ đỏ, **không sử dụng tranh/texture của tác giả khác**.
-
-- **250 HP** (125 tim), **10 sát thương** / đòn đánh lên mục tiêu có bùa, tốc độ di chuyển `0.30` (xấp xỉ nhịp chạy nhân vật).
-- **Người chơi không có Bùa Trấn Trùng trên tay chính hoặc tay phụ sẽ chết ngay khi bị Thần Trùng đánh trúng.** Áp dụng cho người chơi Survival; không áp dụng Creative/Spectator.
-- **Có bùa trên tay**: bỏ hiệu ứng one-shot, boss đánh theo sát thương thường (10). **Không tiêu hao bùa khi boss ở gần** nếu chuột phải.
-- Boss **kháng toàn bộ đòn đánh thường**, chỉ nhận sát thương từ vũ khí có phù phép hoặc đã ép **Huyết Cẩu** bằng đe. Vũ khí phủ Huyết Cẩu gây **+50% sát thương lên Thần Trùng và Trùng Tang**.
-- Nếu mục tiêu đứng xa hơn **20 block** nhưng gần hơn 70 block, boss có thể **teleport** tới gần người đó sau khoảng thời gian kiểm tra 45 tick. Động tác dịch chuyển tìm khoảng trống bằng logic `randomTeleport`.
-- Trong các giờ xấu, mỗi người chơi Survival ở Overworld có một xác suất **1/70 mỗi lần kiểm tra 100 tick** để Thần Trùng xuất hiện truy sát, **tối đa một lần mỗi 24.000 tick**, nếu không có quái vật tương ứng gần đó. Không có boss spawn ngẫu nhiên vào mọi ban đêm như bản cũ.
-- Thần Trùng trong chuỗi **bóng mờ** không gây sát thương, không nhận sát thương, tự tan biến sau 34 tick; chỉ cảnh báo ai sắp chết.
-
-## Huyết Cẩu và đe
-
-- Khi **người chơi giết sói/chó Minecraft** (mob `minecraft:wolf`), nó rơi **1 Huyết Cẩu**.
-- Mở **đe** → ô trái: **kiếm hoặc rìu**, ô phải: **Huyết Cẩu** → lấy vũ khí đã phủ huyết cẩu ở ô kết quả. Chi phí **3 cấp kinh nghiệm**.
-- Một vũ khí chỉ cần phủ một lần, trạng thái lưu bằng `CUSTOM_DATA`, kèm ánh lấp lánh và dòng chú thích.
-- Vũ khí phủ Huyết Cẩu gây **gấp 1,5 lần sát thương cơ bản nhận vào** cho hai loại tà ma hiện có. Không tăng sát thương lên mob thường hay người chơi.
-
-## Bùa Trấn Trùng
-
-Chế 2 lá bùa bằng bàn chế tạo: hàng trên có redstone ở giữa; hàng giữa `giấy – hạt vàng – giấy`; hàng dưới redstone ở giữa.
-
-Khi **giữ bùa ở tay chính/tay phụ**, người chơi chống lại cơ chế one-shot của boss. Chuột phải sử dụng bùa để gỡ lời nguyền và xua Trùng Tang trong phạm vi 24 block; **không xua boss thật**, bùa vẫn còn khi boss ở gần để phục vụ chiến đấu.
-
-## Lệnh kiểm tra
+## 5. Test và build
 
 ```mcfunction
-/time set 17000
-/give @s trungtang:bua_tran_trung
+/time set 6000
+/give @s minecraft:wooden_sword
 /give @s trungtang:huyet_cau
-/summon trungtang:than_trung ~ ~ ~
-/summon trungtang:trung_tang ~ ~ ~
+/give @s trungtang:bua_tran_trung
+/give @s trungtang:kiem_tru_ta
+/give @s trungtang:than_trung_spawn_egg
+/summon zombie ~ ~ ~
+/summon zombie ~4 ~ ~
+/summon zombie ~8 ~ ~
 ```
 
-- Đặt nhiều zombie cạnh nhau, giết một con vào giờ 23:00 → xuất hiện thông báo đỏ và bóng ma; các con còn lại chết dần sau 0,5–2 giây.
-- Vào giờ 12:00 bằng `/time set 6000`, thử tương tự sẽ không kích hoạt.
-- Tấn công boss bằng kiếm không phù phép để kiểm tra miễn nhiễm. Sau đó thử kiếm phù phép hoặc kiếm phủ huyết cẩu.
-- Huyết Cẩu rơi khi **người chơi** giết sói/chó, không phải khi dùng lệnh `/kill`.
+Giết một zombie tại 12:00; hai con còn lại phải chết cách nhau 15 tick, có particle đỏ đen. Làm lại vào giờ xấu bằng `/time set 17000`.
 
-## Build file .jar trên GitHub
+**Để build:** mở [GitHub Actions](https://github.com/thanhkimpham312-code/trung-tang/actions), chọn workflow build xanh mới nhất; tải artifact `trung-tang-1.21.11`, giải nén và đưa file `.jar` vào thư mục `mods` của Minecraft Java 1.21.11 chạy Fabric Loader + Fabric API.
 
-1. Vào [Actions](https://github.com/thanhkimpham312-code/trung-tang/actions).
-2. Chọn **Build Minecraft Fabric Mod**, mở một lần build **thành công**.
-3. Tải artifact `trung-tang-1.21.11`, giải nén và đưa `.jar` vào thư mục mods.
-4. Cài Minecraft Java **1.21.11**, Fabric Loader, Fabric API; dùng Java **21**.
+**Lưu ý:** build thành công không đồng nghĩa đã kiểm tra gameplay trong Minecraft. Khi TPS thấp hơn 20, khoảng thời gian thực giữa các lần chết có thể dài hơn 0,75 giây. Phạm vi 50 block đã được tính theo khoảng cách 3D.
 
-**Lưu ý thử nghiệm:** Chưa xác minh chạy thực tế trong game. Các danh sách nguyền rủa và thời gian hồi được lưu trong bộ nhớ server, không duy trì sau khi tắt server. Đây là gameplay hư cấu; các nguồn cho dị bản được ghi ở [Tư liệu hình tượng Thần Trùng](docs/THAN-TRUNG.md).
+Các nguồn truyền thuyết và phác thảo thiết kế: [Thần Trùng](docs/THAN-TRUNG.md).
