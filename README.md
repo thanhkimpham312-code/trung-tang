@@ -1,6 +1,6 @@
 # TRÙNG TANG — Minecraft Java Fabric 1.21.11
 
-**Phiên bản v0.7.0 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
+**Phiên bản v0.8.0 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
 
 ## 1. Giờ xấu quyết định thời điểm bắt đầu
 
@@ -13,26 +13,26 @@
 - Đồng hồ góc trên phải chỉ hiện `HH:mm`: trắng bình thường và **đỏ** trong giờ xấu.
 - Trùng Tang chỉ ghi nhớ các chuỗi trong RAM máy chủ ở bản thử nghiệm này; tắt server giữa chuỗi sẽ mất dữ liệu chờ.
 
-## 2. Thần Trùng — quái điểu dữ dằn
+## 2. Thần Trùng — quái điểu với đôi cánh lớn
 
-- **Model Thần Trùng v0.7.0 được thiết kế lại dựa trên ảnh tham chiếu người chơi gửi:** đầu chim xám than tròn, mắt trắng xếch, mỏ đỏ, mũ/khăn đỏ ba nếp, cổ lông đen, áo đỏ, cánh lông ngắn buông hai bên và chân sẫm. Đã bỏ sừng, gai xương, giáp ngực và đôi cánh dạng lưỡi hái của phiên bản trước.
-- **Texture Thần Trùng 256×256 mới** dùng bảng màu xám than – đỏ trầm – trắng sáng, đối chiếu với vị trí UV của từng khối model. Đây là diễn giải 3D cho Minecraft từ ảnh tham chiếu, không phải mô hình chính thức của kênh.
+- **Model v0.8.0 bám theo ảnh tham chiếu:** đầu chim xám than, mắt trắng xếch, mỏ đỏ, mũ/khăn đỏ, cổ lông và áo đỏ; nay có **hai cánh quạ 3D dang rộng rõ ràng**, mỗi bên nhiều lớp lông bay và lông dài, có animation vỗ cánh chậm. Không quay lại thiết kế sừng/gai xương fantasy.
+- **Texture 256×256** giữ phần mặt/mũ/áo của v0.7.0, bổ sung vùng UV riêng cho cánh đen xám có đường gân và lông lót đỏ sẫm. Đây là thiết kế 3D độc lập cho Minecraft lấy cảm hứng từ ảnh tham chiếu.
 - **250 HP**; di chuyển tốc độ 0.30; nếu mục tiêu cách hơn 20 block, boss có thể dịch chuyển lại gần.
 - **Cầm hoặc để Bùa Trấn Trùng ở bất kỳ vị trí inventory:** player không bị one-shot, chịu **6 HP sát thương xuyên giáp**. **Không có bùa:** một đòn có thể kết liễu ngay.
-- Boss **kháng sát thương từ tất cả vũ khí và vật phóng**, kể cả Kiếm Trừ Tà hoặc vũ khí có phù phép. Sát thương môi trường vẫn có thể ảnh hưởng.
+- Boss **kháng mọi đòn đánh từ vũ khí khác và vật phóng**. Ngoại lệ duy nhất: **đòn chém cận chiến trực tiếp bằng Kiếm Trừ Tà** được phép gây sát thương. Mức tấn công danh nghĩa khi đánh đầy lực: **10 damage** (kiếm 3 + bonus 7 với boss). Các quy tắc vanilla như hồi đòn/crit vẫn áp dụng. Sát thương môi trường vẫn có thể ảnh hưởng.
 - Thần Trùng đang nhắm đến người chơi chết sẽ biến mất và thông báo cái chết do boss bị chặn từ server.
 
 ## 3. Kiếm Trừ Tà — icon mới và mô hình cầm tay 3D
 
 - Đe: **Kiếm Gỗ + Huyết Cẩu** → **Kiếm Trừ Tà**, giá 3 cấp XP. Không áp dụng lên vũ khí khác.
-- **3 sát thương** với sinh vật thường, **10 sát thương** với Trùng Tang, tốc đánh **1,7**, độ bền **360**.
-- **Không gây sát thương cho Thần Trùng** do boss miễn nhiễm mọi loại vũ khí.
+- **3 sát thương** với sinh vật thường; **10 sát thương** với cả Trùng Tang lẫn Thần Trùng (đòn chém đủ lực); tốc đánh **1,7**, độ bền **360**.
+- **Kiếm Trừ Tà nay là vũ khí duy nhất có thể trực tiếp chém Thần Trùng.** Kiếm thường, kiếm phù phép, cung, nỏ và vật phóng vẫn bị boss kháng.
 - **Icon Kiếm Trừ Tà mới:** giữ dáng kiếm gỗ Minecraft, thân kiếm bằng gỗ sẫm, có vân gỗ, phù ấn đỏ và dây quấn ở chuôi.
-- **Model cầm tay 3D được thiết kế lại thành kiếm gỗ chạm bùa:** thân gỗ có độ dày, đầu nhọn kiểu kiếm gỗ, hộ thủ gỗ và dây quấn đỏ. Icon 2D hiển thị trong inventory; model 3D được chọn khi cầm. Không còn lưỡi kim loại.
+- **Model khi cầm v0.8.0 bám chính xác vào icon 64×64:** 33 khối tạo đường viền đúng theo pixel không trong suốt của texture kiếm gỗ, với chiều dày để tạo cảm giác 3D. Mặt trước/sau sử dụng **chính texture item**, không phải bảng màu/model khác. Trong inventory vẫn hiển thị sprite 2D.
 
 ### Kiểm tra ngoại hình theo ảnh mẫu
 
-Lệnh kiểm tra boss: `/summon trungtang:than_trung ~ ~ ~`. Nhìn từ phía trước, phải thấy **mắt trắng, mỏ đỏ, mũ đỏ, áo đỏ và hai cánh ngắn**. Trùng Tang thường vẫn dùng model và texture 64×64 riêng, không bị thay đổi theo boss.
+Lệnh kiểm tra boss: `/summon trungtang:than_trung ~ ~ ~`. Nhìn từ phía trước, phải thấy **mắt trắng, mỏ đỏ, mũ đỏ, áo đỏ và hai cánh lớn xòe nhiều lớp lông**. Trùng Tang thường vẫn dùng model và texture 64×64 riêng, không bị thay đổi theo boss.
 
 ## 4. Cách thử giờ xấu và chuyển giờ
 
@@ -60,7 +60,7 @@ Kiểm tra Kiếm Trừ Tà:
 /give @s trungtang:bua_tran_trung
 /give @s trungtang:than_trung_spawn_egg
 ```
-Kiếm Trừ Tà không làm Thần Trùng mất máu khi chém; thử dùng với Trùng Tang để kiểm tra 10 damage.
+Kiếm Trừ Tà giờ gây 10 damage danh nghĩa cho Thần Trùng và Trùng Tang khi đánh đủ lực. Thử chém boss bằng kiếm gỗ vanilla trước (không mất máu), rồi dùng Kiếm Trừ Tà để kiểm tra. Kiểm tra thêm ngoại hình kiếm trong cả inventory và góc nhìn thứ nhất/thứ ba.
 
 ## 5. Build trên GitHub
 
