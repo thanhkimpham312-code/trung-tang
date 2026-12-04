@@ -1,4 +1,5 @@
-name: Build Minecraft Fabric Mod
+name: Build and verify Minecraft Fabric Mod
+
 on:
   push:
     branches: [main, master]
@@ -20,14 +21,64 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - name: Build .jar
+      - name: Build .jar from checked-out source
         run: gradle --no-daemon clean build
       - name: Prepare release JAR
         run: |
           mkdir -p release
           find build/libs -maxdepth 1 -name '*.jar' ! -name '*sources.jar' ! -name '*dev.jar' -exec cp '{}' release/ ';'
-          test -n "$(ls -A release)"
-      - uses: actions/upload-artifact@v4
+          test "$(find release -maxdepth 1 -name '*.jar' | wc -l)" -eq 1
+      - name: Validate JAR content and file types
+        run: python3 scripts/check_mod_jar.py release/*.jar
+      - name: Malware scan (ClamAV, fail closed)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+          clamscan --infected --recursive release/
+      - name: Generate SHA-256 checksums
+        run: |
+          cd release
+          sha256sum *.jar > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Upload verified JAR and checksums
+        uses: actions/upload-artifact@v4
         with:
           name: trung-tang-1.21.11
-          path: release/*.jar
+          path: |
+            release/*.jar
+            release/SHA256SUMS.txt
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: trung-tang-1.21.11
+          path: release
+      - name: Verify release checksum again
+        run: |
+          cd release
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish direct JAR and checksums on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(sed -n 's/^mod_version=//p' gradle.properties)"
+          test -n "$VERSION"
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists; refusing to overwrite verified binaries"
+            exit 1
+          fi
+          gh release create "$TAG" release/*.jar release/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" \
+            --title "Trùng Tang $TAG — Fabric 1.21.11" \
+            --notes "Direct Minecraft Fabric mod JAR and SHA256SUMS.txt. The file was built from source, ZIP-structure checked, and scanned with ClamAV in GitHub Actions. These checks do not guarantee that an antivirus will never warn. Do not bypass a specific malware detection."

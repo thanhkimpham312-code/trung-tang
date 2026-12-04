@@ -1,6 +1,6 @@
 # TRÙNG TANG — Minecraft Java Fabric 1.21.11
 
-**Phiên bản v0.8.5 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
+**Phiên bản v0.8.6 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
 
 ## 1. Giờ xấu quyết định thời điểm bắt đầu
 
@@ -71,10 +71,17 @@ Thử Thần Trùng ở Survival bằng Kiếm Trừ Tà **khi không có bùa t
 
 Thử bùa: `/give @s trungtang:bua_tran_trung`, cầm bùa và nhấp chuột phải vào không khí và block: **không có hiệu ứng hay tiêu hao bùa**. Bùa chỉ bảo vệ khi nằm trong túi đồ hoặc tay phụ; kết hợp Kiếm Trừ Tà để thử sát thương lên Thần Trùng.
 
-## 5. Build trên GitHub
+## 5. Tải bản phát hành được kiểm tra bảo mật
 
-Mở [GitHub Actions](https://github.com/thanhkimpham312-code/trung-tang/actions) → **Build Minecraft Fabric Mod** → chọn lần build xanh mới nhất → tải artifact `trung-tang-1.21.11` → giải nén và lấy file `.jar` cài với Minecraft Java 1.21.11, Fabric Loader và Fabric API.
+**Cảnh báo bảo mật là nghiêm túc:** không chọn "Keep anyway", không tắt SmartScreen hoặc Defender nếu trình duyệt/hệ điều hành cảnh báo file là mã độc.
 
-**Chưa kiểm thử trực tiếp gameplay trong Minecraft**; GitHub Actions build thành công chỉ xác nhận mã biên dịch và đóng gói.
+Build mới yêu cầu: kiểm tra cấu trúc JAR, danh sách file Java/resource cho phép, quét **ClamAV với cơ sở dữ liệu cập nhật thành công**, rồi tạo `SHA256SUMS.txt`. Nếu bất kỳ bước nào thất bại, **không xuất bản GitHub Release**.
+
+- Tải JAR **trực tiếp từ trang [GitHub Releases](https://github.com/thanhkimpham312-code/trung-tang/releases)**, không phải ZIP của GitHub Actions.
+- Tải kèm `SHA256SUMS.txt` từ cùng release; trên PowerShell Windows chạy: `(Get-FileHash .\\trung-tang-0.8.6.jar -Algorithm SHA256).Hash` và đối chiếu chuỗi hash trong tệp. Hai giá trị phải giống hệt.
+- JAR không phải trình cài đặt; đặt vào thư mục `mods` của Minecraft Fabric 1.21.11 sau khi đã kiểm tra.
+- Nếu Defender/Chrome nêu **tên mối đe dọa cụ thể**, dừng lại và cung cấp tên cảnh báo để điều tra. **Quét sạch hoặc hash hợp lệ không phải bảo đảm tuyệt đối an toàn** và không tự loại bỏ cảnh báo do tệp JAR chưa ký/sự phổ biến thấp.
+
+Mã nguồn và quy trình build đều mở để kiểm tra. `scripts/check_mod_jar.py` và `.github/workflows/build.yml` mô tả các bước xác thực; file phát hành được tạo từ commit GitHub.
 
 [Thông tin hình tượng Thần Trùng](docs/THAN-TRUNG.md) · [Các ý tưởng mở rộng](docs/Y-TUONG-MO-RONG.md)
