@@ -9,7 +9,7 @@
 - Các mob trong vùng được **đánh dấu theo UUID**, thứ tự chết được xáo trộn. Mỗi mob chết sau **15 tick (0,75 giây tại 20 TPS)** so với con trước, cho tới khi chuỗi kết thúc. Khi giờ xấu chuyển sang giờ bình thường, chuỗi đã kích hoạt **vẫn tiếp tục**.
 - Trước khi nạn nhân chết, xuất hiện **nhiều particle SMOKE màu đen và CRIMSON_SPORE màu đỏ** quanh cơ thể; đã bỏ thực thể bóng Thần Trùng mờ ảo.
 - Thông báo màu đỏ: **TRÙNG TANG, cả gia đình chết từng người một**.
-- **Cứ 5 lần hiện tượng bắt đầu có nạn nhân được đánh dấu** trong mỗi chiều không gian thì cố triệu hồi **một boss Thần Trùng** gần người chơi gây ra lần thứ 5. Nếu boss đang ở gần, không triệu hồi trùng.
+- **Cứ 5 lần hiện tượng bắt đầu có nạn nhân được đánh dấu** trong mỗi chiều không gian thì cố triệu hồi **một boss Thần Trùng** gần người chơi gây ra lần thứ 5. Có thể xuất hiện thêm boss nếu đang có một boss khác; trong hang sẽ dùng vị trí triệu hồi dự phòng.
 - Không truyền lời nguyền từ những mob chết do chính chuỗi; mob đã đánh dấu không tham gia chuỗi mới. Player không phải nạn nhân của chuỗi đồng loại.
 - Các chuỗi đang chạy lưu ở RAM máy chủ, chưa lưu qua lần khởi động lại.
 
