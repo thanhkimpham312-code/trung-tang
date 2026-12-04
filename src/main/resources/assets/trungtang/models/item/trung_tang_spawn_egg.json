@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "trungtang:item/trung_tang_spawn_egg"
-  }
-}
