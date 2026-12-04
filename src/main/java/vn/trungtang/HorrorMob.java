@@ -1,30 +1,34 @@
 package vn.trungtang;
 
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public class HorrorMob extends Monster {
+public final class HorrorMob extends Monster {
+    public static final ResourceKey<DamageType> THAN_TRUNG_DAMAGE = ResourceKey.create(
+            Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(TrungTangMod.MOD_ID, "than_trung"));
+
     private static final EntityDataAccessor<Boolean> OMEN =
             SynchedEntityData.defineId(HorrorMob.class, EntityDataSerializers.BOOLEAN);
     private int omenTicks;
@@ -42,7 +46,7 @@ public class HorrorMob extends Monster {
     public boolean isManifestation() { return entityData.get(OMEN); }
 
     public void setManifestation(int ticks) {
-        this.omenTicks = ticks;
+        omenTicks = ticks;
         entityData.set(OMEN, true);
         setNoAi(true);
         setSilent(true);
@@ -51,18 +55,18 @@ public class HorrorMob extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 250.0)
-                .add(Attributes.ATTACK_DAMAGE, 10.0)
+                .add(Attributes.MAX_HEALTH, 250)
+                .add(Attributes.ATTACK_DAMAGE, 6)
                 .add(Attributes.MOVEMENT_SPEED, 0.30)
-                .add(Attributes.FOLLOW_RANGE, 64.0);
+                .add(Attributes.FOLLOW_RANGE, 64);
     }
 
     public static AttributeSupplier.Builder createTrungTangAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 34.0)
-                .add(Attributes.ATTACK_DAMAGE, 5.0)
+                .add(Attributes.MAX_HEALTH, 34)
+                .add(Attributes.ATTACK_DAMAGE, 5)
                 .add(Attributes.MOVEMENT_SPEED, 0.29)
-                .add(Attributes.FOLLOW_RANGE, 28.0);
+                .add(Attributes.FOLLOW_RANGE, 28);
     }
 
     @Override
@@ -75,8 +79,7 @@ public class HorrorMob extends Monster {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
-    @Override
-    public void tick() {
+    @Override public void tick() {
         super.tick();
         if (!level().isClientSide() && isManifestation() && --omenTicks <= 0) discard();
     }
@@ -84,11 +87,12 @@ public class HorrorMob extends Monster {
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         if (isManifestation()) return false;
-        if (isThanTrung() && target instanceof Player player && !player.isCreative()
-                && !player.isSpectator() && !TrungTangMod.hasProtectiveTalisman(player)) {
-            // Khong co bua: mot don cua Than Trung la chet ngay, bat ke giap.
-            player.kill(level);
-            return true;
+        if (isThanTrung() && target instanceof Player player && !player.isCreative() && !player.isSpectator()) {
+            DamageSource piercing = new DamageSource(level.registryAccess()
+                    .lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(THAN_TRUNG_DAMAGE), this);
+            // Recorded before the hit to mute the corresponding death broadcast if lethal.
+            if (player.getHealth() <= 6.0f) TrungTangMod.silenceNextBossDeath(player);
+            return player.hurtServer(level, piercing, 6.0f);
         }
         return super.doHurtTarget(level, target);
     }
@@ -96,40 +100,25 @@ public class HorrorMob extends Monster {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (isManifestation()) return false;
-
-        ItemStack weapon = source.getWeaponItem();
-        if (weapon == null || weapon.isEmpty()) {
-            if (source.getEntity() instanceof LivingEntity attacker) {
-                weapon = attacker.getMainHandItem();
-            }
-        }
-        boolean coated = BloodWeapon.isCoated(weapon);
-        boolean enchanted = weapon != null && !weapon.isEmpty() && weapon.isEnchanted();
-
-        // Boss mien nhiem moi sat thuong thong thuong; chi vu khi
-        // phu phep hoac phu Huyet Cau moi gay duoc damage.
-        if (isThanTrung() && !coated && !enchanted) return false;
-        return super.hurtServer(level, source, coated ? amount * 1.5f : amount);
+        // Absolute weapon immunity, including enchanted and Kiếm Trừ Tà.
+        // Non-weapon environmental hazards remain possible.
+        if (isThanTrung() && source.getEntity() != null) return false;
+        return super.hurtServer(level, source, amount);
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide() || isManifestation()) return;
-
-        if (isThanTrung() && tickCount % 45 == 0 && getTarget() instanceof Player target
-                && distanceToSqr(target) > 20 * 20 && distanceToSqr(target) < 70 * 70) {
-            double angle = Math.toRadians(target.getYRot());
-            double x = target.getX() + Math.sin(angle) * 3.0;
-            double z = target.getZ() - Math.cos(angle) * 3.0;
-            randomTeleport(x, target.getY(), z, true);
+        if (isThanTrung() && tickCount % 45 == 0 && getTarget() instanceof Player player
+                && distanceToSqr(player) > 20 * 20 && distanceToSqr(player) < 70 * 70) {
+            double yaw = Math.toRadians(player.getYRot());
+            randomTeleport(player.getX() + Math.sin(yaw) * 3.0,
+                    player.getY(), player.getZ() - Math.cos(yaw) * 3.0, true);
         }
-
-        if (tickCount % 60 == 0 && getTarget() instanceof Player player) {
-            if (distanceToSqr(player) < (isTrungTang() ? 64.0 : 100.0)) {
-                player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, isTrungTang() ? 90 : 45, 0));
-                if (isTrungTang()) player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
-            }
+        if (tickCount % 60 == 0 && getTarget() instanceof Player player
+                && distanceToSqr(player) < (isTrungTang() ? 64 : 100)) {
+            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 45, 0));
         }
     }
 }
