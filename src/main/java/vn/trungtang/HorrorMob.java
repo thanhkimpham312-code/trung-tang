@@ -106,7 +106,7 @@ public final class HorrorMob extends Monster {
         if (isManifestation()) return false;
         // Absolute weapon immunity, including enchanted and Kiếm Trừ Tà.
         // Non-weapon environmental hazards remain possible.
-        if (isThanTrung() && source.getEntity() != null) return false;
+        if (isThanTrung() && (source.getEntity() != null || source.getDirectEntity() != null)) return false;
         return super.hurtServer(level, source, amount);
     }
 
