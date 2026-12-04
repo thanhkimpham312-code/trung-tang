@@ -59,43 +59,26 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         PartDefinition robePart = root.addOrReplaceChild("robe", CubeListBuilder.create().texOffs(74, 42).addBox(-4.5f, 2.8f, -3, 9, 16, 6), PartPose.ZERO);
         robePart.addOrReplaceChild("robe_detail", CubeListBuilder.create().texOffs(106, 42).addBox(-3.6f, 7.4f, -3.5f, 2, 10, 1), PartPose.ZERO);
         root.addOrReplaceChild("robe_hem", CubeListBuilder.create().texOffs(114, 42).addBox(-5, 17.4f, -3.3f, 10, 2, 7), PartPose.ZERO);
-        // A pair of broad, layered raven wings. Kept behind the red tunic
-        // and made wider than the torso so the silhouette is unmistakable.
+        // Dáng Thần Trùng cũ: giữ nguyên đầu chim, mắt, mỏ, mũ và áo.
+        // Chỉ bổ sung đôi cánh có lông, xòe vừa đủ nhìn rõ từ trước và sau.
         PartDefinition wingL = root.addOrReplaceChild("left_wing",
-                CubeListBuilder.create().texOffs(0, 76)
-                        .addBox(0, -3, -1.6f, 11, 9, 3.2f),
-                PartPose.offset(5.4f, 2.0f, 2.6f));
+                CubeListBuilder.create().texOffs(150, 42).addBox(0, 0, -1.5f, 8, 13, 3),
+                PartPose.offset(5.0f, 2.1f, 1.0f));
         PartDefinition wingR = root.addOrReplaceChild("right_wing",
-                CubeListBuilder.create().texOffs(36, 76)
-                        .addBox(-11, -3, -1.6f, 11, 9, 3.2f),
-                PartPose.offset(-5.4f, 2.0f, 2.6f));
-        // Visible crimson underwing details, set forward from the feathers.
-        wingL.addOrReplaceChild("inner_plumage", CubeListBuilder.create().texOffs(72, 76)
-                .addBox(1.0f, -0.5f, -1.98f, 8.6f, 5.5f, 0.65f), PartPose.ZERO);
-        wingR.addOrReplaceChild("inner_plumage", CubeListBuilder.create().texOffs(98, 76)
-                .addBox(-9.6f, -0.5f, -1.98f, 8.6f, 5.5f, 0.65f), PartPose.ZERO);
-        // Four separate flight feathers with progressively shorter outer tips.
-        wingL.addOrReplaceChild("feather_1", CubeListBuilder.create().texOffs(126, 76)
-                .addBox(1.5f, 4, -1.5f, 3, 16, 2.6f), PartPose.ZERO);
-        wingL.addOrReplaceChild("feather_2", CubeListBuilder.create().texOffs(142, 76)
-                .addBox(4.5f, 2.5f, -1.5f, 3, 16, 2.6f), PartPose.ZERO);
-        wingL.addOrReplaceChild("feather_3", CubeListBuilder.create().texOffs(158, 76)
-                .addBox(7.1f, 1, -1.5f, 3, 14, 2.6f), PartPose.ZERO);
-        wingL.addOrReplaceChild("feather_4", CubeListBuilder.create().texOffs(174, 76)
-                .addBox(9.3f, -1, -1.5f, 3.5f, 10, 2.6f), PartPose.ZERO);
-        wingR.addOrReplaceChild("feather_1", CubeListBuilder.create().texOffs(126, 76)
-                .addBox(-4.5f, 4, -1.5f, 3, 16, 2.6f), PartPose.ZERO);
-        wingR.addOrReplaceChild("feather_2", CubeListBuilder.create().texOffs(142, 76)
-                .addBox(-7.5f, 2.5f, -1.5f, 3, 16, 2.6f), PartPose.ZERO);
-        wingR.addOrReplaceChild("feather_3", CubeListBuilder.create().texOffs(158, 76)
-                .addBox(-10.1f, 1, -1.5f, 3, 14, 2.6f), PartPose.ZERO);
-        wingR.addOrReplaceChild("feather_4", CubeListBuilder.create().texOffs(174, 76)
-                .addBox(-12.8f, -1, -1.5f, 3.5f, 10, 2.6f), PartPose.ZERO);
-        // Sharpen the outside wing silhouettes, without fantasy horns or armor.
-        wingL.addOrReplaceChild("wing_point", CubeListBuilder.create().texOffs(194, 76)
-                .addBox(10, -4, -1.0f, 5, 3, 2), PartPose.ZERO);
-        wingR.addOrReplaceChild("wing_point", CubeListBuilder.create().texOffs(194, 76)
-                .addBox(-15, -4, -1.0f, 5, 3, 2), PartPose.ZERO);
+                CubeListBuilder.create().texOffs(166, 42).addBox(-8, 0, -1.5f, 8, 13, 3),
+                PartPose.offset(-5.0f, 2.1f, 1.0f));
+        wingL.addOrReplaceChild("left_wing_tip",
+                CubeListBuilder.create().texOffs(182, 42).addBox(4, 10.5f, -1.1f, 4, 5, 2),
+                PartPose.ZERO);
+        wingR.addOrReplaceChild("right_wing_tip",
+                CubeListBuilder.create().texOffs(194, 42).addBox(-8, 10.5f, -1.1f, 4, 5, 2),
+                PartPose.ZERO);
+        wingL.addOrReplaceChild("left_feather",
+                CubeListBuilder.create().texOffs(206, 42).addBox(1, 10.5f, -1.5f, 3, 6, 2),
+                PartPose.ZERO);
+        wingR.addOrReplaceChild("right_feather",
+                CubeListBuilder.create().texOffs(216, 42).addBox(-4, 10.5f, -1.5f, 3, 6, 2),
+                PartPose.ZERO);
         return LayerDefinition.create(mesh, 256, 256);
     }
 
@@ -113,13 +96,10 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         rightLeg.xRot = Mth.cos(walk + Mth.PI) * sway;
         leftArm.xRot = -0.4f + Mth.cos(walk + Mth.PI) * sway * 0.5f;
         rightArm.xRot = -0.4f + Mth.cos(walk) * sway * 0.5f;
-        // Wings open and breathe with a slow, eerie idle flap.
-        float flap = Mth.cos(state.ageInTicks * 0.13f) * 0.13f;
-        leftWing.zRot = -0.32f + flap;
-        rightWing.zRot = 0.32f - flap;
-        leftWing.yRot = -0.18f;
-        rightWing.yRot = 0.18f;
-        leftWing.xRot = Mth.sin(state.ageInTicks * 0.08f) * 0.06f;
-        rightWing.xRot = Mth.sin(state.ageInTicks * 0.08f) * 0.06f;
+        float flap = Mth.cos(state.ageInTicks * 0.17f) * 0.12f;
+        leftWing.zRot = -0.22f + flap;
+        rightWing.zRot = 0.22f - flap;
+        leftWing.yRot = -0.08f;
+        rightWing.yRot = 0.08f;
     }
 }
