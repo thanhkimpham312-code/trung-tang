@@ -1,8 +1,10 @@
 {
   "item.trungtang.bua_tran_trung": "Bùa Trấn Trùng",
   "item.trungtang.than_trung_spawn_egg": "Trứng Thần Trùng",
-  "item.trungtang.trung_tang_spawn_egg": "Trứng Trùng Tang",
   "item.trungtang.huyet_cau": "Huyết Cẩu",
   "entity.trungtang.than_trung": "Thần Trùng",
-  "entity.trungtang.trung_tang": "Trùng Tang"
+  "entity.trungtang.trung_tang": "Trùng Tang",
+  "item.trungtang.kiem_tru_ta": "Kiếm Trừ Tà",
+  "death.attack.than_trung": "%1$s bị Thần Trùng sát hại",
+  "death.attack.than_trung.player": "%1$s bị Thần Trùng sát hại"
 }
