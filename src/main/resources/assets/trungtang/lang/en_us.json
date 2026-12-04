@@ -1,8 +1,10 @@
 {
   "item.trungtang.bua_tran_trung": "Warding Talisman",
   "item.trungtang.than_trung_spawn_egg": "Than Trung Spawn Egg",
-  "item.trungtang.trung_tang_spawn_egg": "Trung Tang Spawn Egg",
   "item.trungtang.huyet_cau": "Huyet Cau (Canine Blood)",
   "entity.trungtang.than_trung": "Than Trung",
-  "entity.trungtang.trung_tang": "Trung Tang"
+  "entity.trungtang.trung_tang": "Trung Tang",
+  "item.trungtang.kiem_tru_ta": "Exorcist Sword",
+  "death.attack.than_trung": "%1$s was slain by Than Trung",
+  "death.attack.than_trung.player": "%1$s was slain by Than Trung"
 }
