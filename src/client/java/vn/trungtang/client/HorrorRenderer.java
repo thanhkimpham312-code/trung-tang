@@ -15,7 +15,7 @@ public class HorrorRenderer extends MobRenderer<HorrorMob, HorrorRenderState, Ho
             TrungTangMod.MOD_ID, "textures/entity/trung_tang.png");
 
     public HorrorRenderer(EntityRendererProvider.Context context) {
-        super(context, new HorrorModel(context.bakeLayer(TrungTangClient.HORROR_LAYER)), 0.48f);
+        super(context, new HorrorModel(context.bakeLayer(TrungTangClient.THAN_TRUNG_LAYER)), 0.48f);
     }
 
     @Override public HorrorRenderState createRenderState() { return new HorrorRenderState(); }
