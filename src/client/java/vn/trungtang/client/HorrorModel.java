@@ -57,25 +57,28 @@ public final class HorrorModel extends EntityModel<HorrorRenderState> {
         PartDefinition eyeSocketR = birdHead.addOrReplaceChild("eye_socket_r", CubeListBuilder.create().texOffs(198, 25).addBox(-5.4f, -5.7f, -6.25f, 4, 2, 1), PartPose.ZERO);
         eyeSocketL.addOrReplaceChild("eye_l", CubeListBuilder.create().texOffs(210, 25).addBox(1.9f, -5.2f, -6.85f, 3, 1, 1), PartPose.ZERO);
         eyeSocketR.addOrReplaceChild("eye_r", CubeListBuilder.create().texOffs(220, 25).addBox(-4.9f, -5.2f, -6.85f, 3, 1, 1), PartPose.ZERO);
+        // All four beak segments share ONE solid-red atlas swatch at (194,82).
+        // The old tip UV (246,25) was DARKER than the base (230,25).
+        // A dedicated red swatch avoids seams, transparent UVs and color drift.
         // Pointed RED BIRD BEAK: one continuous closed shape with 4
         // overlapping segments, tapering in both width and height.
         // Root connects INTO the face (front of head is Z=-5).
         // Lower placement keeps the beak below the white eyes.
         PartDefinition beak = birdHead.addOrReplaceChild("beak",
-                CubeListBuilder.create().texOffs(230, 25)
+                CubeListBuilder.create().texOffs(194, 82)
                         .addBox(-1.7f, -3.8f, -7.1f, 3.4f, 2.4f, 2.9f),
                 PartPose.ZERO);
         // Each next segment overlaps the previous one to avoid a hole.
         beak.addOrReplaceChild("beak_mid",
-                CubeListBuilder.create().texOffs(230, 25)
+                CubeListBuilder.create().texOffs(194, 82)
                         .addBox(-1.15f, -3.55f, -8.25f, 2.3f, 1.85f, 1.55f),
                 PartPose.ZERO);
         beak.addOrReplaceChild("beak_tip",
-                CubeListBuilder.create().texOffs(246, 25)
+                CubeListBuilder.create().texOffs(194, 82)
                         .addBox(-0.68f, -3.3f, -9.25f, 1.36f, 1.35f, 1.35f),
                 PartPose.ZERO);
         beak.addOrReplaceChild("beak_point",
-                CubeListBuilder.create().texOffs(246, 25)
+                CubeListBuilder.create().texOffs(194, 82)
                         .addBox(-0.24f, -3.05f, -9.85f, 0.48f, 0.85f, 0.85f),
                 PartPose.ZERO);
         root.addOrReplaceChild("collar", CubeListBuilder.create().texOffs(0, 42).addBox(-5.2f, -0.3f, -4.5f, 10, 3, 9), PartPose.ZERO);

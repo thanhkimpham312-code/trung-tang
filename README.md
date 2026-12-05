@@ -1,6 +1,6 @@
 # TRÙNG TANG — Minecraft Java Fabric 1.21.11
 
-**Phiên bản v0.8.7 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
+**Phiên bản v0.8.8 · bản thử nghiệm.** Mod kinh dị dân gian Việt Nam; quái vật, sức mạnh và nghi lễ trong game đều là yếu tố hư cấu.
 
 ## 1. Giờ xấu quyết định thời điểm bắt đầu
 
@@ -15,7 +15,7 @@
 
 ## 2. Thần Trùng — ngoại hình cũ với cánh
 
-- **Model v0.8.7 có mỏ chim đỏ nhọn rõ hơn**: 4 đoạn liên tục, chóp nhỏ dần về phía trước, đặt dưới mắt; các đoạn chồng kín nhau nên không có lỗ thủng hoặc tách hàm. Vẫn giữ nguyên đầu chim, mũ đỏ, mắt trắng, áo đỏ, hai tay kiểu player và cánh phía sau.
+- **Model v0.8.8 sửa lệch màu ở chóp mỏ**: cả 4 đoạn mỏ nhọn đều dùng **một vùng UV đỏ đồng nhất** trong texture, không còn tình trạng đầu mỏ sẫm/khác màu so với gốc. Giữ dáng mỏ nhọn, mắt trắng, mũ đỏ, áo đỏ, tay player và cánh phía sau.
 - **Texture 256×256 khôi phục nguyên bản v0.7.0** để giữ màu và nhận diện Thần Trùng cũ. Model mới lấy texture cánh từ các UV lông sẵn có.
 - **250 HP**; di chuyển tốc độ 0.30; nếu mục tiêu cách hơn 20 block, boss có thể dịch chuyển lại gần.
 - **Cầm hoặc để Bùa Trấn Trùng ở bất kỳ vị trí inventory:** player không bị one-shot, chịu **6 HP sát thương xuyên giáp**. **Không có bùa:** một đòn có thể kết liễu ngay.
@@ -78,7 +78,7 @@ Thử bùa: `/give @s trungtang:bua_tran_trung`, cầm bùa và nhấp chuột p
 Build mới yêu cầu: kiểm tra cấu trúc JAR, danh sách file Java/resource cho phép, quét **ClamAV với cơ sở dữ liệu cập nhật thành công**, rồi tạo `SHA256SUMS.txt`. Nếu bất kỳ bước nào thất bại, **không xuất bản GitHub Release**.
 
 - Tải JAR **trực tiếp từ trang [GitHub Releases](https://github.com/thanhkimpham312-code/trung-tang/releases)**, không phải ZIP của GitHub Actions.
-- Tải kèm `SHA256SUMS.txt` từ cùng release; trên PowerShell Windows chạy: `(Get-FileHash .\\trung-tang-0.8.7.jar -Algorithm SHA256).Hash` và đối chiếu chuỗi hash trong tệp. Hai giá trị phải giống hệt.
+- Tải kèm `SHA256SUMS.txt` từ cùng release; trên PowerShell Windows chạy: `(Get-FileHash .\\trung-tang-0.8.8.jar -Algorithm SHA256).Hash` và đối chiếu chuỗi hash trong tệp. Hai giá trị phải giống hệt.
 - JAR không phải trình cài đặt; đặt vào thư mục `mods` của Minecraft Fabric 1.21.11 sau khi đã kiểm tra.
 - Nếu Defender/Chrome nêu **tên mối đe dọa cụ thể**, dừng lại và cung cấp tên cảnh báo để điều tra. **Quét sạch hoặc hash hợp lệ không phải bảo đảm tuyệt đối an toàn** và không tự loại bỏ cảnh báo do tệp JAR chưa ký/sự phổ biến thấp.
 
